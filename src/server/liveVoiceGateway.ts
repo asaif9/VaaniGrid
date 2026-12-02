@@ -1,7 +1,7 @@
 import type { Server as HttpServer } from 'node:http';
 import { GoogleGenAI, Modality, type LiveServerMessage } from '@google/genai';
 import { WebSocketServer, WebSocket } from 'ws';
-import { healthOpsStore } from '../domain/healthOpsStore';
+import { healthOpsStore } from '../domain/healthOpsStore.ts';
 
 function createGeminiLiveClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;

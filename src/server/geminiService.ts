@@ -1,8 +1,8 @@
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
-import type { ParsedUtteranceIntent } from '../domain/healthOpsStore';
-import { ModelSecurityGateway } from '../domain/securityGateway';
-import type { DifficultyScores, OperationalAction, SupportedLanguage } from '../domain/types';
-import { parseUniversalCommandDeterministic } from '../domain/universalCommandParser';
+import type { ParsedUtteranceIntent } from '../domain/healthOpsStore.ts';
+import { ModelSecurityGateway } from '../domain/securityGateway.ts';
+import type { DifficultyScores, OperationalAction, SupportedLanguage } from '../domain/types.ts';
+import { parseUniversalCommandDeterministic } from '../domain/universalCommandParser.ts';
 
 function getGeminiClient(apiVersion?: string): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;

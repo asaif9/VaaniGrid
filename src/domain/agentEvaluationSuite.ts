@@ -1,5 +1,5 @@
-import { HealthOpsStore } from './healthOpsStore';
-import { parseUniversalCommandDeterministic } from './universalCommandParser';
+import { HealthOpsStore } from './healthOpsStore.ts';
+import { parseUniversalCommandDeterministic } from './universalCommandParser.ts';
 
 export interface EvaluationTestResult {
   id: string;

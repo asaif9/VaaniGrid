@@ -9,28 +9,28 @@ import {
   type AgentHealthDashboardSummary,
   type AgentTaskExecutionResult,
   type MultimodalQualitySummary,
-} from './agentCapabilityRegistry';
+} from './agentCapabilityRegistry.ts';
 import {
   FACILITY_CLINICAL_CATALOGUE,
   getFacilityCatalogue,
   groundClinicalTerms,
-} from './clinicalCatalogue';
-import { matchPatientInFacility } from './patientMatcher';
-import { canDecideApproval, evaluatePolicy } from './policyEngine';
+} from './clinicalCatalogue.ts';
+import { matchPatientInFacility } from './patientMatcher.ts';
+import { canDecideApproval, evaluatePolicy } from './policyEngine.ts';
 import {
   buildPrioritizedClinicTaskQueue,
   evaluateProactiveAlerts,
   generateShiftHandover,
   runApprovedAnalyticsView,
   type PrioritizedClinicTask,
-} from './proactiveEngine';
+} from './proactiveEngine.ts';
 import {
   evaluateMultimodalOperationsWorkflow,
   verifySampleBarcodeAgainstFacility,
   type ExtractedVisualPayload,
   type MultimodalVerificationReport,
   type SampleBarcodeVerificationResult,
-} from './multimodalIntelligenceEngine';
+} from './multimodalIntelligenceEngine.ts';
 import {
   AGENT_SERVICE_ACCOUNTS,
   assertAgentPrivilege,
@@ -38,14 +38,14 @@ import {
   ModelSecurityGateway,
   PrivacyRedactionService,
   verifyConfirmationChallenge,
-} from './securityGateway';
+} from './securityGateway.ts';
 import {
   DEFAULT_CLINIC_PROFILES,
   generateClinicDaySlots,
   isTimeSlotWithinWorkingHours,
   validateClinicProfilePatch,
   type ClinicOperationalProfile,
-} from './clinicConfig';
+} from './clinicConfig.ts';
 import {
   AppointmentFHIRAdapter,
   AuditEventFHIRAdapter,
@@ -58,7 +58,7 @@ import {
   SpecimenFHIRAdapter,
   TaskFHIRAdapter,
   type FhirR4Resource,
-} from './fhirAdapters';
+} from './fhirAdapters.ts';
 import {
   buildExtractedFieldsAndVerification,
   buildRegistrationProposal,
@@ -79,15 +79,15 @@ import {
   type ImageQualityMetrics,
   type PatientDocumentReference,
   type RawDocumentExtractionInput,
-} from './identityDocumentEngine';
+} from './identityDocumentEngine.ts';
 import {
   SessionContextManager,
   type ScopedSessionContext,
   type WorkflowBookmark,
-} from './sessionContextManager';
-import { buildSpeechEvidence } from './speechEvidence';
-import { applyInterruptionCorrection, transitionWorkflow } from './stateMachine';
-import { parseUniversalCommandDeterministic } from './universalCommandParser';
+} from './sessionContextManager.ts';
+import { buildSpeechEvidence } from './speechEvidence.ts';
+import { applyInterruptionCorrection, transitionWorkflow } from './stateMachine.ts';
+import { parseUniversalCommandDeterministic } from './universalCommandParser.ts';
 import type {
   AgentName,
   AgentResponse,
@@ -117,7 +117,7 @@ import type {
   TransactionProposal,
   WorkflowCompensationRecord,
   WorkflowRun,
-} from './types';
+} from './types.ts';
 
 export interface ParsedUtteranceIntent {
   action: OperationalAction;

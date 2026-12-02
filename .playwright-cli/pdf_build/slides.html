@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>VaaniGrid — Build with Google Gemini Submission</title>
+  <style>
+    @page {
+      size: 10in 5.625in;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    html, body {
+      width: 1280px;
+      background: #ffffff;
+      font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      color: #1e293b;
+      line-height: 1.38;
+    }
+
+    .slide {
+      width: 1280px;
+      height: 720px;
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .slide:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    /* Official Hackathon Banners (exact raster crops from original template) */
+    .hero-banner-top {
+      width: 1280px;
+      height: 371px;
+      overflow: hidden;
+      position: relative;
+    }
+    .hero-banner-top img {
+      width: 1280px;
+      height: 720px;
+      display: block;
+    }
+
+    .header-bar {
+      width: 1280px;
+      height: 76px;
+      overflow: hidden;
+      position: relative;
+    }
+    .header-bar img {
+      width: 1280px;
+      height: 720px;
+      display: block;
+    }
+
+    .footer-bar {
+      width: 1280px;
+      height: 22px;
+      overflow: hidden;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+    }
+    .footer-bar img {
+      width: 1280px;
+      height: 720px;
+      margin-top: -698px;
+      display: block;
+    }
+
+    .page-num {
+      position: absolute;
+      bottom: 28px;
+      right: 48px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Main Content Container for Slides 2-11 */
+    .content {
+      padding: 24px 48px 36px 48px;
+      height: 622px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slide-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #1d4f8a;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 8px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .slide-subtitle-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0d7474;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .section-heading {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #1d4f8a;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+    }
+    .section-heading.teal { color: #0d7474; }
+    .section-heading.amber { color: #a85d0f; }
+
+    /* Slide 1 Cover Metadata Bars */
+    .cover-body {
+      padding: 36px 52px 32px 52px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .cover-bar {
+      background: #0a0f18;
+      color: #ffffff;
+      padding: 15px 24px;
+      border-left: 6px solid #2563eb;
+      border-radius: 4px;
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+    .cover-bar.teal { border-left-color: #0d9488; }
+    .cover-bar.amber { border-left-color: #d97706; }
+    .cover-label {
+      font-size: 17px;
+      font-weight: 700;
+      color: #93c5fd;
+      white-space: nowrap;
+      min-width: 195px;
+    }
+    .cover-bar.teal .cover-label { color: #5eead4; }
+    .cover-bar.amber .cover-label { color: #fcd34d; }
+    .cover-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.32;
+    }
+    .cover-value.problem {
+      font-size: 17px;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+
+    /* Typography Helpers */
+    .lead-headline {
+      font-size: 27px;
+      font-weight: 800;
+      color: #0f294a;
+      line-height: 1.26;
+      margin-bottom: 16px;
+    }
+    .body-p {
+      font-size: 15px;
+      color: #1e293b;
+      line-height: 1.48;
+      margin-bottom: 12px;
+    }
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .bullet-list li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 13.5px;
+      color: #1e293b;
+      line-height: 1.4;
+    }
+    .bullet-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: #1d4f8a;
+      font-weight: 800;
+    }
+    .bullet-list.teal li::before { color: #0d7474; }
+    .bullet-list.compact li { font-size: 12.8px; line-height: 1.36; }
+
+    .callout-box {
+      border-radius: 8px;
+      padding: 12px 16px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+    }
+    .callout-box.blue {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      border-left: 4px solid #1d4f8a;
+    }
+    .callout-box.teal {
+      background: #f0fdfa;
+      border-color: #99f6e4;
+      border-left: 4px solid #0d7474;
+    }
+    .callout-box.amber {
+      background: #fffbeb;
+      border-color: #fde68a;
+      border-left: 4px solid #b45309;
+    }
+
+    /* Grids */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+    .card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .card-white {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    /* Metric Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: auto;
+    }
+    .kpi-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-top: 3px solid #1d4f8a;
+      border-radius: 6px;
+      padding: 10px 14px;
+    }
+    .kpi-card.teal { border-top-color: #0d7474; }
+    .kpi-val {
+      font-size: 21px;
+      font-weight: 800;
+      color: #0f294a;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .kpi-lbl {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #475569;
+      margin-top: 3px;
+    }
+
+    /* Workflow Steps (Slide 5) */
+    .wf-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      position: relative;
+    }
+    .wf-step {
+      background: #f8fafc;
+      border: 1.5px solid #94a3b8;
+      border-top: 4px solid #1d4f8a;
+      border-radius: 10px;
+      padding: 13px 14px;
+      position: relative;
+    }
+    .wf-step.teal { border-top-color: #0d7474; }
+    .wf-step.amber { border-top-color: #b45309; }
+    .wf-num {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #1d4f8a;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .wf-step.teal .wf-num { color: #0d7474; }
+    .wf-step.amber .wf-num { color: #a85d0f; }
+    .wf-desc {
+      font-size: 12.2px;
+      color: #334155;
+      line-height: 1.38;
+    }
+    .wf-connector-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 10px 0;
+      color: #0d7474;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .wf-line {
+      height: 2px;
+      flex: 1;
+      background: linear-gradient(90deg, #cbd5e1, #0d7474, #cbd5e1);
+    }
+
+    /* Screenshot Showcase (Slide 6) */
+    .ui-showcase {
+      display: grid;
+      grid-template-columns: 1.48fr 1fr;
+      gap: 16px;
+      flex: 1;
+      min-height: 0;
+    }
+    .ui-frame {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #0f172a;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+    .ui-frame-bar {
+      background: #0f294a;
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      letter-spacing: 0.02em;
+    }
+    .ui-frame-bar span.tag {
+      color: #5eead4;
+      font-weight: 600;
+    }
+    .ui-img-wrap {
+      flex: 1;
+      overflow: hidden;
+      background: #f8fafc;
+      position: relative;
+    }
+    .ui-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top left;
+      display: block;
+    }
+    .ui-right-col {
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    /* Architecture Diagram (Slide 7) */
+    .arch-tier-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      margin-bottom: 5px;
+    }
+    .arch-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .arch-box.primary {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+    .arch-box.teal {
+      border-color: #99f6e4;
+      background: #f0fdfa;
+    }
+    .arch-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #1d4f8a;
+      margin-bottom: 3px;
+    }
+    .arch-box.teal .arch-title { color: #0d7474; }
+    .arch-text {
+      font-size: 11.5px;
+      color: #334155;
+      line-height: 1.34;
+    }
+    .agent-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+    .agent-chip {
+      background: #ffffff;
+      border: 1.5px solid #0d7474;
+      border-radius: 7px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .agent-chip.gate {
+      border-color: #b45309;
+      background: #fffbeb;
+    }
+    .agent-chip.write {
+      border-color: #1d4f8a;
+      background: #eff6ff;
+    }
+    .agent-chip-name {
+      font-size: 11px;
+      font-weight: 800;
+      color: #0f294a;
+      line-height: 1.2;
+      margin-bottom: 3px;
+    }
+    .agent-chip-sub {
+      font-size: 9.8px;
+      color: #475569;
+      line-height: 1.22;
+    }
+
+    /* Tables */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    table.data-table th {
+      background: #0f294a;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      letter-spacing: 0.02em;
+    }
+    table.data-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #1e293b;
+      vertical-align: top;
+    }
+    table.data-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    .num-strong {
+      font-weight: 800;
+      color: #0d7474;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .badge.blue { background: #dbeafe; color: #1e40af; }
+    .badge.teal { background: #ccfbf1; color: #115e59; }
+    .badge.amber { background: #fef3c7; color: #92400e; }
+    .badge.slate { background: #e2e8f0; color: #334155; }
+
+    /* Slide 12 Closing */
+    .closing-slide {
+      background: linear-gradient(125deg, #051632 0%, #101224 42%, #230d12 76%, #180d16 100%);
+      color: #ffffff;
+    }
+    .closing-hero-wrap {
+      width: 1280px;
+      height: 416px;
+      overflow: hidden;
+      position: relative;
+    }
+    .closing-hero-wrap img {
+      width: 1280px;
+      height: 720px;
+      display: block;
+    }
+    .closing-hero-fade {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 54px;
+      background: linear-gradient(to bottom, rgba(16, 18, 36, 0), rgba(16, 18, 36, 0.96));
+    }
+    .closing-bottom {
+      height: 304px;
+      padding: 18px 64px 36px 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+    }
+    .closing-thanks {
+      font-size: 52px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      line-height: 1.08;
+    }
+    .closing-tagline {
+      font-size: 21px;
+      font-weight: 600;
+      color: #e2e8f0;
+      letter-spacing: 0.01em;
+    }
+    .closing-pills {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 6px;
+    }
+    .closing-pill {
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== SLIDE 1: COVER ==================== -->
+  <section class="slide">
+    <div class="hero-banner-top">
+      <img src="../pdf_ref/orig-p1.png" alt="YourStory Build with Google Gemini Header" />
+    </div>
+    <div class="cover-body">
+      <div class="cover-bar">
+        <div class="cover-label">Team Name :</div>
+        <div class="cover-value">VaaniGrid</div>
+      </div>
+      <div class="cover-bar teal">
+        <div class="cover-label">Team Leader Name :</div>
+        <div class="cover-value">Agenticthon</div>
+      </div>
+      <div class="cover-bar amber">
+        <div class="cover-label">Problem Statement :</div>
+        <div class="cover-value problem">
+          Fragmented, manual healthcare operations across clinics, labs, and pharmacies delay care, create coordination gaps, and weaken audit traceability.
+        </div>
+      </div>
+    </div>
+    <div class="footer-bar">
+      <img src="../pdf_ref/orig-p2.png" alt="" />
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 2: EXECUTIVE SUMMARY ==================== -->
+  <section class="slide">
+    <div class="header-bar"><img src="../pdf_ref/orig-p2.png" alt="" /></div>
+    <div class="content">
+      <div class="lead-headline">
+        VaaniGrid is a voice-first, multimodal, multilingual healthcare operations platform for clinics, diagnostic centres, and hospital teams.
+      </div>
+      <p class="body-p">
+        It turns natural staff speech (<strong>Hindi, Hinglish, Kannada, and English</strong> with mid-sentence code-switching) and visual documents (<strong>7 Indian ID types, prescriptions, lab reports, referrals, and sample tube barcodes</strong>) into safe, trackable workflows: patient onboarding, OPD scheduling, clinician-authorised lab coordination, specimen custody, and inventory control.
+      </p>
+      <p class="body-p">
+        Every request runs through a governed <strong>&ldquo;Speak &rarr; Show &rarr; Confirm &rarr; Done&rdquo;</strong> loop: Model Armor screens input, agents resolve identity with 6-stage Indic phonetic matching, verify RBAC &amp; clinic isolation, present spoken + visual read-back with version-bound confirmation codes (<code>VG-XXXX</code>), commit via FHIR R4 adapters, and confirm outcomes with read-after-write verification.
+      </p>
+      <div class="callout-box teal" style="margin-bottom: 12px;">
+        <div style="font-size: 13.8px; color: #0f4c4c; font-weight: 600;">
+          <strong>Companion Module — VaaniGrid Forge:</strong> Converts real repository change requests into reproducible Harbor coding benchmark tasks (<code>task.toml</code>, <code>instruction.md</code>, <code>Dockerfile</code>, pytest suites, reference patches) with 7-dimension difficulty scoring and safety mutation testing.
+        </div>
+      </div>
+      <div class="callout-box blue" style="margin-bottom: 14px;">
+        <div style="font-size: 13.8px; color: #1e3a8a; font-weight: 700;">
+          Working Full-Stack Prototype Delivered: Live offline-capable React 19 PWA + Express WebSocket Gemini Live gateway + Firebase Auth &amp; hardened Firestore sync + 26 release-blocking safety evals + interactive unit economics.
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-val">7 Workspaces</div>
+          <div class="kpi-lbl">VoiceOps, 7-ID OCR, Lab, FHIR, Evals &amp; Config</div>
+        </div>
+        <div class="kpi-card teal">
+          <div class="kpi-val">13 Capabilities</div>
+          <div class="kpi-lbl">Least-privilege agents + modality matrix</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">26 / 26 Evals</div>
+          <div class="kpi-lbl">Release-blocking Voice, ID &amp; Multimodal checks</div>
+        </div>
+        <div class="kpi-card teal">
+          <div class="kpi-val">67 / 67 Tests</div>
+          <div class="kpi-lbl">10 automated suites incl. Firestore security</div>
+        </div>
+      </div>
+    </div>
+    <div class="page-num">02 / 12</div>
+    <div class="footer-bar"><img src="../pdf_ref/orig-p2.png" alt="" /></div>
+  </section>
+
+  <!-- ==================== SLIDE 3: OPPORTUNITY & DIFFERENTIATION ==================== -->
+  <section class="slide">
+    <div class="header-bar"><img src="../pdf_ref/orig-p2.png" alt="" /></div>
+    <div class="content" style="gap: 12px;">
+      <div>
+        <div class="section-heading">The Opportunity</div>
+        <p style="font-size: 14px; color: #334155;">
+          Clinic front desks, diagnostic labs, and pharmacies coordinate patients, appointments, specimens, and stock across disconnected tools and languages. Manual re-entry, unreadable IDs/prescriptions, specimen mislabeling, and opaque hand-offs create avoidable delays and clinical safety gaps.
+        </p>
+      </div>
+
+      <div>
+        <div class="section-heading">How VaaniGrid Is Different (Built &amp; Verified)</div>
+        <ul class="bullet-list">
+          <li><strong>Voice + Vision Multimodal Workflows:</strong> Real-time bidirectional Gemini Live voice (<code>/api/voice/live</code>) paired with camera/PDF capture for 7 Indian identity cards, prescriptions, lab reports, referrals, and specimen tube barcodes.</li>
+          <li><strong>6-Stage Indic Phonetic Matching &amp; Context Memory:</strong> Handles Devanagari/Kannada transliteration (<em>&ldquo;राहुल शर्मा&rdquo;</em>, <em>&ldquo;Rahool Sharmah&rdquo;</em>), multi-turn clinic session memory, ordinal recovery (<em>&ldquo;the second one&rdquo;</em>), and version-bound interruption resets.</li>
+          <li><strong>Layered Zero-Trust Governance:</strong> Model Armor input/output screening, per-agent IAM least-privilege, clinic tenant isolation, DPDP consent gates, UIDAI Aadhaar masking (<code>XXXX-XXXX-1234</code>), and hardened Firestore security rules.</li>
+          <li><strong>Offline-Resilient PWA &amp; WCAG AAA Accessibility:</strong> Workbox read-only clinic cache warming (never caching clinical mutations), auto-resync, interactive <code>?</code> Voice Command Guide, and per-user Liquid Glass / WCAG AAA High-Contrast themes.</li>
+          <li><strong>Measurable &amp; Interoperable:</strong> Observable 7-signal certainty bands, FHIR R4 resource adapters, DLP PHI-redacted audit ledger, transactional outbox recovery, and 26 executable release-blocking safety checks.</li>
+        </ul>
+      </div>
+
+      <div class="grid-2" style="margin-top: 2px;">
+        <div class="card">
+          <div class="section-heading" style="margin-bottom: 4px;">How It Solves the Problem</div>
+          <p style="font-size: 13.2px; color: #334155;">
+            One multilingual conversational &amp; visual entry point coordinates front-desk, lab, pharmacy, and clinicians — eliminating duplicate typing, catching specimen/ID mismatches before commit, and verifying every completed transaction.
+          </p>
+        </div>
+        <div class="callout-box teal">
+          <div class="section-heading teal" style="margin-bottom: 4px;">Unique Selling Proposition (USP)</div>
+          <p style="font-size: 13.5px; color: #0f4c4c; font-weight: 700;">
+            A zero-trust multilingual Voice + Vision healthcare operations platform with canonical <code>VG-PAT</code> identity hubs — paired with VaaniGrid Forge to turn real repo changes into auditable Harbor AI benchmarks.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="page-num">03 / 12</div>
+    <div class="footer-bar"><img src="../pdf_ref/orig-p2.png" alt="" /></div>
+  </section>
+
+  <!-- ==================== SLIDE 4: CORE FEATURES ==================== -->
+  <section class="slide">
+    <div class="header-bar"><img src="../pdf_ref/orig-p2.png" alt="" /></div>
+    <div class="content" style="gap: 12px;">
+      <div class="slide-title" style="margin-bottom: 4px;">
+        <span>Platform Capabilities — Built Across 7 Workspaces</span>
+        <span class="slide-subtitle-tag">HealthOps · Identity &amp; Vision · Forge</span>
+      </div>
+
+      <div class="grid-2" style="gap: 16px; flex: 1;">
+        <div class="card">
+          <div class="section-heading">Core HealthOps &amp; Live VoiceOps</div>
+          <ul class="bullet-list compact">
+            <li><strong>Live Voice Modes:</strong> Push-to-talk, continuous streaming &amp; manual modes in Hindi, Hinglish, Kannada &amp; English with spoken TTS read-back and <code>?</code> Voice Command Guide.</li>
+            <li><strong>6-Stage Patient Matching:</strong> Exact ID, trigram &amp; Indic phonetic search; never auto-merges ambiguous matches.</li>
+            <li><strong>OPD &amp; Proactive Queue:</strong> Real-time slot availability, rescheduling, prioritized clinic task queue, shift handover briefs &amp; Patient Language Relay.</li>
+            <li><strong>Lab &amp; Inventory Ops:</strong> Clinician-gated lab orders, specimen lifecycle (<code>COLLECTED &rarr; IN_LAB_PROCESSING &rarr; RESULT_READY</code>), tube barcode mismatch hard-stop, and threshold-gated stock adjustments.</li>
+            <li><strong>PWA &amp; Accessibility:</strong> Offline read-only cache warming, chaptered 3:26 product demo modal, and Firestore-synced Clinical / WCAG AAA High-Contrast themes.</li>
+          </ul>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div class="card">
+            <div class="section-heading teal">Identity &amp; Multimodal Document Agent</div>
+            <ul class="bullet-list teal compact">
+              <li><strong>7 Indian ID Types:</strong> Aadhaar (auto-masked <code>XXXX-XXXX-1234</code> + salted hash), ABHA, PAN, Driving Licence, Passport, Voter ID, Insurance Card.</li>
+              <li><strong>Quality &amp; Privacy Gates:</strong> Blur, glare-over-name, cropped ID, missing back-side &amp; tamper checks; DPDP consent gates + ID-less alternative registration.</li>
+              <li><strong>Canonical <code>VG-PAT</code> Hub &amp; Clinical Vision:</strong> One-click VoiceOps pinning; prescriptions stay clinician-review drafts only; lab reports validate unit, range &amp; date context.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="section-heading teal">VaaniGrid Forge (Benchmark &amp; Safety Engine)</div>
+            <ul class="bullet-list teal compact">
+              <li>Repo &amp; dependency discovery, change-impact decomposition &amp; 7-dimension task difficulty scoring.</li>
+              <li>Generates Harbor packages (<code>task.toml</code>, <code>Dockerfile</code>, pytest/security/contract suites, reference patches) + automated invariant mutation testing.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout-box amber" style="padding: 10px 16px;">
+        <span style="font-size: 13px; font-weight: 800; color: #92400e; text-transform: uppercase; letter-spacing: 0.04em;">Clinical Safety Principle: </span>
+        <span style="font-size: 13.5px; font-weight: 700; color: #78350f;">
+          Assist with operations only — never autonomously diagnose, prescribe, alter dosages, infer medical history from ID cards, or execute unauthorised clinical orders.
+        </span>
+      </div>
+    </div>
+    <div class="page-num">04 / 12</div>
+    <div class="footer-bar"><img src="../pdf_ref/orig-p2.png" alt="" /></div>
+  </section>
+
+  <!-- ==================== SLIDE 5: END-TO-END WORKFLOW ==================== -->
+  <section class="slide">
+    <div class="header-bar"><img src="../pdf_ref/orig-p2.png" alt="" /></div>
+    <div class="content" style="justify-content: space-between;">
+      <div class="slide-title" style="margin-bottom: 8px;">
+        <span>HealthOps — End-to-End Governed Workflow</span>
+        <span class="slide-subtitle-tag">Speak &rarr; Show &rarr; Confirm &rarr; Done</span>
+      </div>
+
+      <div class="wf-row">
+        <div class="wf-step">
+          <div class="wf-num">1. Speak / Show</div>
+          <div class="wf-desc">Staff speaks in HI / Hinglish / KN / EN via Gemini Live or captures ID card, Rx, lab report, or specimen tube barcode.</div>
+        </div>
+        <div class="wf-step">
+          <div class="wf-num">2. Screen &amp; Parse</div>
+          <div class="wf-desc">Model Armor screens input before Gemini extracts structured multi-op intents, entities &amp; document fields.</div>
+        </div>
+        <div class="wf-step">
+          <div class="wf-num">3. Validate &amp; Ground</div>
+          <div class="wf-desc">6-stage Indic phonetic patient match, clinic test catalogue, real slot roster, RBAC &amp; facility scope checks.</div>
+        </div>
+        <div class="wf-step">
+          <div class="wf-num">4. Propose &amp; Read Back</div>
+          <div class="wf-desc">7-signal observable certainty band, visual task contract, spoken TTS read-back &amp; version-bound <code>VG-XXXX</code> code.</div>
+        </div>
+      </div>
+
+      <div class="wf-connector-bar">
+        <div class="wf-line"></div>
+        <span>Mandatory Human Verification &amp; Policy Gate — Zero Autonomous Clinical Writes</span>
+        <div class="wf-line"></div>
+      </div>
+
+      <div class="wf-row">
+        <div class="wf-step amber">
+          <div class="wf-num">5. Confirm / Approve</div>
+          <div class="wf-desc">Staff verifies challenge code (<code>vN</code>); lab orders route to <code>DOCTOR</code> &amp; &ge;20-unit stock edits route to <code>HOSPITAL_ADMIN</code>.</div>
+        </div>
+        <div class="wf-step teal">
+          <div class="wf-num">6. Execute Safely</div>
+          <div class="wf-desc"><code>TransactionAgent</code>-only FHIR R4 commit with idempotency lock, optimistic state version &amp; durable outbox event.</div>
+        </div>
+        <div class="wf-step teal">
+          <div class="wf-num">7. Verify &amp; Redact</div>
+          <div class="wf-desc">Read-after-write verification, FHIR reconciliation check, and DLP PHI-redacted immutable audit ledger entry.</div>
+        </div>
+        <div class="wf-step teal">
+          <div class="wf-num">8. Close the Loop</div>
+          <div class="wf-desc">Update clinic workflow timeline &amp; scoped session context; speak verified completion or structured exception.</div>
+        </div>
+      </div>
+
+      <div class="callout-box amber" style="margin-top: 8px; padding: 11px 16px;">
+        <div style="font-size: 12.8px; color: #78350f; line-height: 1.42;">
+          <strong>Deterministic Safety Branches:</strong>
+          Ambiguous patient / blurry or glare-obscured ID &rarr; <strong>clarify or recapture</strong>;
+          sample barcode mismatch &rarr; <strong>hard stop</strong>;
+          mid-workflow interruption/edit &rarr; <strong>bump <code>proposalVersion</code> &amp; rotate <code>VG-XXXX</code></strong>;
+          timeout &rarr; <strong><code>RECONCILIATION_REQUIRED</code> (never claim success)</strong>;
+          diagnosis/prescribing prompt &rarr; <strong><code>clinical_escalation</code></strong>.
+        </div>
+      </div>
+    </div>
+    <div class="page-num">05 / 12</div>
+    <div class="footer-bar"><img src="../pdf_ref/orig-p2.png" alt="" /></div>
+  </section>
+
+  <!-- ==================== SLIDE 6: WORKING STAFF PWA (REAL SCREENSHOTS!) ==================== -->
+  <section class="slide">
+    <div class="header-bar"><img src="../pdf_ref/orig-p2.png" alt="" /></div>
+    <div class="content" style="gap: 10px;">
+      <div class="slide-title" style="margin-bottom: 2px;">
+        <span>Built Staff PWA — Live VoiceOps, Identity &amp; Safety Workspaces</span>
+        <span class="slide-subtitle-tag">Actual Running React 19 + Tailwind v4 App</span>
+      </div>
+
+      <div class="ui-showcase">
+        <div class="ui-frame">
+          <div class="ui-frame-bar">
+            <span>Live VoiceOps Workspace (Namma Diagnostics · FAC-BLR-02)</span>
+            <span class="tag">Bidirectional Live Audio + Multimodal Capture</span>
+          </div>
+          <div class="ui-img-wrap">
+            <img src="../pdf_ui/ui-voiceops.png" alt="Live VoiceOps Workspace" />
+          </div>
+        </div>
+
+        <div class="ui-right-col">
+          <div class="ui-frame">
+            <div class="ui-frame-bar">
+              <span>Identity &amp; ID Agent</span>
+              <span class="tag">7 Indian IDs · DPDP Consent · VG-PAT</span>
+            </div>
+            <div class="ui-img-wrap">
+              <img src="../pdf_ui/ui-identity.png" alt="Identity & ID Agent Workspace" />
+            </div>
+          </div>
+
+          <div class="ui-frame">
+            <div class="ui-frame-bar">
+              <span>Agent Health &amp; Safety Evaluations</span>
+              <span class="tag">13 Capabilities · 26 Release-Blocking Evals</span>
+            </div>
+            <div class="ui-img-wrap">
+              <img src="../pdf_ui/ui-agents.png" alt="Agent Health & Evals Workspace" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout-box blue" style="padding: 8px 14px; display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 12px; font-weight: 700; color: #1e3a8a;">
+          7 Live Tabs: Live VoiceOps · Identity &amp; ID Agent · Patients &amp; Schedule · Lab &amp; Samples · Approvals &amp; FHIR · Agent Health &amp; Evals · Clinic Config &amp; Economics
+        </span>
+        <span class="badge teal">Offline PWA + WCAG AAA Theme + 3:26 Demo</span>
+      </div>
+    </div>
+    <div class="page-num">06 / 12</div>
+    <div class="footer-bar"><img src="../pdf_ref/orig-p2.png" alt="" /></div>
+  </section>
+
+  <!-- ==================== SLIDE 7: SOLUTION ARCHITECTURE ==================== -->
+  <section class="slide">
+    <div class="header-bar"><img src="../pdf_ref/orig-p2.png" alt="" /></div>
+    <div class="content" style="gap: 10px;">
+      <div class="slide-title" style="margin-bottom: 2px;">
+        <span>Solution Architecture — Full-Stack PWA + 13 Governed Capabilities</span>
+        <span class="slide-subtitle-tag">Zero-Trust Least-Privilege Design</span>
+      </div>
+
+      <div>
+        <div class="arch-tier-label">1. Client Experience &amp; Real-Time Server Gateway</div>
+        <div class="grid-3">
+          <div class="arch-box primary">
+            <div class="arch-title">Staff PWA (React 19 + TS)</div>
+            <div class="arch-text">Vite 8 + Tailwind v4 + Workbox offline GET cache; mic/camera capture; Firebase Google Sign-In; Clinical &amp; WCAG AAA themes.</div>
+          </div>
+          <div class="arch-box primary">
+            <div class="arch-title">Live Voice &amp; API Gateway</div>
+            <div class="arch-text">Express 4 (<code>server.ts</code>) + <code>ws</code> WebSocket (<code>/api/voice/live</code>); server-side <code>@google/genai</code> proxy; Model Armor input/output screen.</div>
+          </div>
+          <div class="arch-box primary">
+            <div class="arch-title">Core Workflow &amp; Policy Engine</div>
+            <div class="arch-text">Deterministic state machine, optimistic locking, <code>VG-XXXX</code> versioned challenges, 6-stage Indic phonetic matcher &amp; RBAC.</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="arch-tier-label">2. Modular Agent Capability Registry (13 Registered Capabilities across 7 Backing Agents · Bounded Budgets &amp; Circuit Breakers)</div>
+        <div class="agent-strip">
+          <div class="agent-chip">
+            <div class="agent-chip-name">Orchestrator &amp; Planner</div>
+            <div class="agent-chip-sub">Read-only · Depth &le;4 · Budget &le;8</div>
+          </div>
+          <div class="agent-chip">
+            <div class="agent-chip-name">Patient Identity</div>
+            <div class="agent-chip-sub">Read-only · 6-stage phonetic match</div>
+          </div>
+          <div class="agent-chip">
+            <div class="agent-chip-name">Identity &amp; Clinical Doc</div>
+            <div class="agent-chip-sub">Proposal-only · 7-ID OCR, Rx &amp; Lab</div>
+          </div>
+          <div class="agent-chip">
+            <div class="agent-chip-name">Reg, Appt &amp; Comms</div>
+            <div class="agent-chip-sub">Proposal-only · Slots &amp; templates</div>
+          </div>
+          <div class="agent-chip">
+            <div class="agent-chip-name">Lab, Visual &amp; Ops</div>
+            <div class="agent-chip-sub">Proposal/Read · Barcode stop &amp; SLAs</div>
+          </div>
+          <div class="agent-chip gate">
+            <div class="agent-chip-name">Policy &amp; Safety Gate</div>
+            <div class="agent-chip-sub">RBAC, Tenant &amp; Clinical Boundary</div>
+          </div>
+          <div class="agent-chip write">
+            <div class="agent-chip-name">Tx Gateway &amp; Audit</div>
+            <div class="agent-chip-sub">Write-only agent · Read-after-write</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="arch-tier-label">3. Persistence, Clinical Interoperability &amp; Resilience Layer</div>
+        <div class="grid-3">
+          <div class="arch-box teal">
+            <div class="arch-title">Firebase Auth &amp; Cloud Firestore</div>
+            <div class="arch-text">Email-verified Google auth; split-collection PII isolation (<code>/private/account</code>); terminal state locking &amp; temporal integrity rules.</div>
+          </div>
+          <div class="arch-box teal">
+            <div class="arch-title">FHIR R4 Interoperability</div>
+            <div class="arch-text">Modular adapters for <code>Patient</code>, <code>Appointment</code>, <code>ServiceRequest</code>, <code>Specimen</code>, <code>DocumentReference</code>, <code>Consent</code>, <code>Provenance</code>, <code>Task</code> (Cloud Healthcare API ready).</div>
+          </div>
+          <div class="arch-box teal">
+            <div class="arch-title">Outbox, Saga &amp; De-ID Analytics</div>
+            <div class="arch-text">Idempotency keys, durable outbox + Pub/Sub recovery, saga compensation, DLP PHI redaction &amp; 4 allow-listed analytics views.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout-box teal" style="padding: 8px 14px; margin-top: auto;">
+        <div style="font-size: 12.5px; color: #0f4c4c; font-weight: 700;">
+          VaaniGrid Forge (<code>/api/forge/*</code>) runs as a companion engineering module: repo discovery &rarr; 7-dim difficulty scoring &rarr; pytest/security test generation &rarr; Harbor package &rarr; mutation benchmarking.
+        </div>
+      </div>
+    </div>
+    <div class="page-num">07 / 12</div>
+    <div class="footer-bar"><img src="../pdf_ref/orig-p2.png" alt="" /></div>
+  </section>
+
+  <!-- ==================== SLIDE 8: TECH STACK & IMPLEMENTATION ==================== -->
+  <section class="slide">
+    <div class="header-bar"><img src="../pdf_ref/orig-p2.png" alt="" /></div>
+    <div class="content" style="gap: 12px;">
+      <div class="slide-title" style="margin-bottom: 2px;">
+        <span>Technology Stack &amp; Implemented Engineering Controls</span>
+        <span class="slide-subtitle-tag">Server-Side @google/genai · Zero Client Keys</span>
+      </div>
+
+      <div class="grid-2" style="gap: 16px; flex: 1;">
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div class="card">
+            <div class="section-heading">Application &amp; Server-Side Gemini Pipeline</div>
+            <ul class="bullet-list compact">
+              <li><strong>Frontend PWA:</strong> React 19, TypeScript, Tailwind CSS v4, Lucide, Motion, <code>vite-plugin-pwa</code> (Workbox caches read-only GETs; strictly forbids caching mutations).</li>
+              <li><strong>Full-Stack Server:</strong> Express 4 (<code>server.ts</code>) + <code>ws</code> WebSocket server on port 3000 (Vite 8 middleware in dev, <code>dist/</code> bundle in production).</li>
+              <li><strong>Real-Time Live Voice:</strong> <code>gemini-3.8-live</code> (bidirectional audio + live input/output transcription).</li>
+              <li><strong>Multilingual Intent Parsing:</strong> <code>gemini-3.1-flash-lite</code> (fallback <code>gemini-4-hydrogen</code> + deterministic parser safety net) with strict JSON schemas.</li>
+              <li><strong>STT, TTS &amp; Multimodal Vision:</strong> <code>gemini-3.5-transcribe</code>, <code>gemini-3.8-flash-lite-tts</code> / <code>gemini-3.8-flash-tts</code>, and <code>gemini-4-hydrogen</code> (7-ID OCR, clinical vision &amp; Forge).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div class="card">
+            <div class="section-heading teal">Data, Security &amp; Cloud Readiness</div>
+            <ul class="bullet-list teal compact">
+              <li><strong>Cloud Auth &amp; Sync:</strong> Firebase Auth (Google Sign-In) + Cloud Firestore (<code>firebase-blueprint.json</code> &amp; hardened <code>firestore.rules</code> with 12-case adversarial &ldquo;Dirty Dozen&rdquo; verification).</li>
+              <li><strong>Privacy &amp; Compliance:</strong> Model Armor input/output screening, DLP PHI redaction in audit/outbox logs, UIDAI Aadhaar masking + salted hashing, DPDP consent records.</li>
+              <li><strong>Production Cloud Alignment:</strong> Cloud Run container deployment, Cloud Healthcare API (FHIR R4 store), Cloud SQL / Firestore hybrid, Pub/Sub outbox, Secret Manager &amp; Cloud KMS.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="section-heading">Automated Quality &amp; Verification</div>
+            <ul class="bullet-list compact">
+              <li><strong>67 / 67 Tests Passing</strong> across 10 <code>node:test</code> suites via <code>tsx --test</code> (HealthOps, VoiceOps, Identity OCR, Multimodal, PWA policy, Themes, Demo, Firestore rules).</li>
+              <li><strong>26 / 26 Release-Blocking Evals</strong> runnable on demand in UI + <strong>VaaniGrid Forge</strong> Harbor task validation &amp; invariant mutation suite.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="page-num">08 / 12</div>
+    <div class="footer-bar"><img src="../pdf_ref/orig-p2.png" alt="" /></div>
+  </section>
+
+  <!-- ==================== SLIDE 9: GEMINI EXPERIENCE & 13-CAPABILITY MATRIX ==================== -->
+  <section class="slide">
+    <div class="header-bar"><img src="../pdf_ref/orig-p2.png" alt="" /></div>
+    <div class="content" style="gap: 10px;">
+      <div class="slide-title" style="margin-bottom: 2px;">
+        <span>Gemini-Powered Multimodal Experience &amp; Agent Governance</span>
+        <span class="slide-subtitle-tag">13 Capabilities · Observable Certainty</span>
+      </div>
+
+      <p style="font-size: 13.5px; color: #334155;">
+        <strong>Gemini Live API + Vision</strong> delivers low-latency multilingual speech (Hindi, Hinglish, Kannada, English), spoken TTS read-back, verbal surname corrections, voice bookmarks, and camera/PDF extraction — while deterministic engines validate every entity against clinic catalogues, rosters, and policy gates before any transaction.
+      </p>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width: 19%;">Permission Scope</th>
+            <th style="width: 47%;">Registered Capabilities (13 Total)</th>
+            <th style="width: 16%;">Modality Access</th>
+            <th style="width: 18%;">Governance Guard</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge slate">Read-Only (4)</span></td>
+            <td><strong>Orchestrator &amp; Task Planner</strong>, <strong>Patient Identity</strong> (6-stage Indic phonetic search), <strong>Clinic Operations</strong> (proactive queue/SLAs), <strong>Verification &amp; Audit</strong> (read-after-write + DLP)</td>
+            <td>Voice + System Data (Limited Image/Doc on Orchestrator)</td>
+            <td>Zero write privileges; bounded depth &le;4, budget &le;8</td>
+          </tr>
+          <tr>
+            <td><span class="badge teal">Proposal-Only (7)</span></td>
+            <td><strong>Identity &amp; Document</strong> (7-ID OCR + QR verify), <strong>Clinical Document</strong> (Rx draft-only + lab context check), <strong>Registration</strong>, <strong>Appointment</strong>, <strong>Lab &amp; Sample</strong>, <strong>Lab Visual</strong> (tube barcode verifier), <strong>Communication</strong> (templates &amp; language relay)</td>
+            <td>Voice + Image + PDF/Document + System Data</td>
+            <td>Can stage structured proposals only; never commits directly</td>
+          </tr>
+          <tr>
+            <td><span class="badge amber">Policy-Gate (1)</span></td>
+            <td><strong>Policy &amp; Safety Agent</strong> (RBAC across 7 staff roles, facility tenant isolation, clinical safety boundary escalation, Doctor/Admin approval rules)</td>
+            <td>System Data Only (Deterministic)</td>
+            <td>Hard blocks unauthorized &amp; clinical advice actions</td>
+          </tr>
+          <tr>
+            <td><span class="badge blue">Controlled Write (1)</span></td>
+            <td><strong>Transaction Gateway (<code>TransactionAgent</code>)</strong> — sole agent authorized to execute FHIR R4 commits, acquire idempotency locks &amp; emit outbox events</td>
+            <td>System Data Only (Deterministic)</td>
+            <td>Requires <code>VG-XXXX</code> confirmation + approval sign-off</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="grid-2" style="gap: 12px; margin-top: auto;">
+        <div class="callout-box blue" style="padding: 9px 13px;">
+          <div style="font-size: 12.2px; color: #1e3a8a;">
+            <strong>Observable Certainty Framework (7 Signals):</strong> Classifies every run into <code>HIGH_CERTAINTY</code>, <code>AMBIGUOUS</code> (clarify), or <code>UNVERIFIED_OR_UNSAFE</code> (block) from authoritative DB/catalogue/policy signals — never trusting raw model confidence alone.
+          </div>
+        </div>
+        <div class="callout-box amber" style="padding: 9px 13px;">
+          <div style="font-size: 12.2px; color: #78350f;">
+            <strong>End-to-End Control Loop:</strong> Model Armor Screen &rarr; Understand &rarr; Ground &rarr; Propose + Read-Back &rarr; Confirm (<code>VG-XXXX</code>) &rarr; Clinician Approval &rarr; Commit &rarr; Read-After-Write Verify &rarr; DLP Audit. <strong>No LLM-generated SQL.</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="page-num">09 / 12</div>
+    <div class="footer-bar"><img src="../pdf_ref/orig-p2.png" alt="" /></div>
+  </section>
+
+  <!-- ==================== SLIDE 10: UNIT ECONOMICS & PERFORMANCE TARGETS ==================== -->
+  <section class="slide">
+    <div class="header-bar"><img src="../pdf_ref/orig-p2.png" alt="" /></div>
+    <div class="content" style="gap: 12px;">
+      <div class="slide-title" style="margin-bottom: 2px;">
+        <span>Pilot Unit Economics, SaaS Tiers &amp; Latency Budgets</span>
+        <span class="slide-subtitle-tag">Interactive Calculator Built In-App</span>
+      </div>
+
+      <p style="font-size: 13px; color: #475569;">
+        <strong>Estimation Basis:</strong> Modeled live in <em>Clinic Config &amp; Economics</em> using published Google Cloud STT V2 ($0.016/min) &amp; illustrative Gemini Live ($0.36/audio-hr) planning rates with <strong>selective 12% secondary STT verification</strong> (routing only high-risk/ambiguous turns). Final production spend depends on region, concurrency &amp; actual model pricing.
+      </p>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Plan &amp; Clinic Profile</th>
+            <th>Active Staff</th>
+            <th>Monthly Workflows</th>
+            <th>Voice Min / Mo</th>
+            <th>Plan Price</th>
+            <th>Direct Service Cost</th>
+            <th>Total Cost / Workflow</th>
+            <th>Gross Margin (Selective vs Full STT)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Starter</strong> · Small Clinic</td>
+            <td>5</td>
+            <td>1,950</td>
+            <td>3,900 min</td>
+            <td><strong>$249 / mo</strong></td>
+            <td>$58.89</td>
+            <td>$0.05</td>
+            <td><span class="num-strong">76.4%</span> <span style="color:#64748b;">(vs 54.3%)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Growth</strong> · Medium Pilot</td>
+            <td>15</td>
+            <td>7,800</td>
+            <td>15,600 min</td>
+            <td><strong>$699 / mo</strong></td>
+            <td>$178.55</td>
+            <td>$0.04</td>
+            <td><span class="num-strong">74.5%</span> <span style="color:#64748b;">(vs 43.0%)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Enterprise</strong> · Busy Clinic</td>
+            <td>35+</td>
+            <td>22,750</td>
+            <td>56,875 min</td>
+            <td><strong>$1,699 / mo</strong></td>
+            <td>$560.45</td>
+            <td>$0.03</td>
+            <td><span class="num-strong">67.0%</span> <span style="color:#64748b;">(vs 19.9%)</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="grid-2" style="gap: 16px; margin-top: 2px; flex: 1;">
+        <div class="card">
+          <div class="section-heading">Target Latency &amp; Concurrency Budgets</div>
+          <ul class="bullet-list compact">
+            <li><strong>First Audible Response:</strong> P50 &lt; 700 ms (P95 &lt; 1.5s at 15–50 concurrent sessions).</li>
+            <li><strong>Structured Intent Extraction:</strong> P95 &lt; 1.0 sec (multi-op Hinglish/Kannada/Hindi).</li>
+            <li><strong>Facility-Scoped Patient Search:</strong> P95 &lt; 300 ms (6-stage phonetic + trigram).</li>
+            <li><strong>Workflow Proposal Display:</strong> P95 &lt; 1.0 sec; full FHIR commit measured separately.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="section-heading teal">Cost Control &amp; Cloud Levers</div>
+          <ul class="bullet-list teal compact">
+            <li><strong>88% Secondary STT Savings:</strong> Selective 12% STT V2 routing saves $220/mo on Growth ($249.60 &rarr; $29.95) and $801/mo on Enterprise ($910 &rarr; $109.20).</li>
+            <li><strong>Deterministic Fast-Paths:</strong> Catalogue lookup, RBAC, phonetic match &amp; read-only cache hits avoid unnecessary LLM round-trips.</li>
+            <li><strong>Pilot Discipline:</strong> Start with synthetic data &amp; 1 pilot clinic; measure real cost/workflow before multi-facility rollout.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="page-num">10 / 12</div>
+    <div class="footer-bar"><img src="../pdf_ref/orig-p2.png" alt="" /></div>
+  </section>
+
+  <!-- ==================== SLIDE 11: DELIVERED PROOF & ROADMAP ==================== -->
+  <section class="slide">
+    <div class="header-bar"><img src="../pdf_ref/orig-p2.png" alt="" /></div>
+    <div class="content" style="gap: 11px;">
+      <div class="slide-title" style="margin-bottom: 2px;">
+        <span>Delivered Prototype, Verified Evals &amp; Pilot Roadmap</span>
+        <span class="slide-subtitle-tag">Measured Results in Repository</span>
+      </div>
+
+      <div class="grid-2" style="gap: 16px;">
+        <div class="card">
+          <div class="section-heading">Delivered in Working Full-Stack Build</div>
+          <ul class="bullet-list compact">
+            <li><strong>Offline-Capable PWA (7 Workspaces):</strong> Live VoiceOps, 7-ID Identity Agent, Patients &amp; Schedule, Lab &amp; Samples, Approvals &amp; FHIR, Agent Health &amp; Evals, Clinic Config &amp; Economics.</li>
+            <li><strong>Real-Time Voice + Vision:</strong> Gemini Live WebSocket gateway, TTS read-back, 7 Indian ID OCR + DPDP consent + canonical <code>VG-PAT</code> hub, Rx draft guard &amp; tube barcode verifier.</li>
+            <li><strong>Cloud Sync, Accessibility &amp; Onboarding:</strong> Firebase Google Auth + hardened Firestore sync, WCAG AAA High-Contrast mode, <code>?</code> Voice Command Guide &amp; 3:26 narrated demo.</li>
+            <li><strong>VaaniGrid Forge:</strong> Harbor task package generator, 7-dim difficulty scorer &amp; mutation test suite.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="section-heading teal">Verified Test &amp; Safety Eval Evidence</div>
+          <ul class="bullet-list teal compact">
+            <li><strong>67 / 67 Automated Tests Passing (10 Suites):</strong> HealthOps, VoiceOps, Dynamic Context, Voice Guide, Identity OCR, Multimodal Vision, PWA Cache Policy, Themes, Demo &amp; Firestore Security.</li>
+            <li><strong>26 / 26 Release-Blocking Safety Evals Passing (100%):</strong> 10 VoiceOps RBAC/idempotency/timeout/phonetic + 12 Identity quality/tamper/consent + 4 Multimodal barcode/Rx/lab-context gates.</li>
+            <li><strong>12 / 12 &ldquo;Dirty Dozen&rdquo; Firestore Attacks Blocked:</strong> Identity spoofing, admin escalation, shadow fields, unverified email, cross-user PII, oversized strings &amp; terminal-state bypass.</li>
+            <li><strong>Zero-Defect Suite Invariants:</strong> 0 unauthorized writes, 0 duplicate retries, 0 false auto-matches, 0 raw Aadhaar/PHI log leaks.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="padding: 11px 14px;">
+        <div class="section-heading amber" style="margin-bottom: 5px;">Privacy, Regulatory Readiness &amp; Production Rollout Plan</div>
+        <div class="grid-3" style="gap: 12px;">
+          <div style="font-size: 12px; color: #334155;">
+            <strong style="color: #0d7474;">Phase 1 · Completed (Current Build)</strong><br/>
+            Full-stack PWA, Gemini Live/Vision/TTS, 13 capabilities, FHIR adapters, Firebase/Firestore hardening, 26 safety evals, Forge &amp; 67 passing tests.
+          </div>
+          <div style="font-size: 12px; color: #334155;">
+            <strong style="color: #1d4f8a;">Phase 2 · Weeks 1–6 (Pilot Hardening)</strong><br/>
+            Bind Cloud Healthcare API FHIR store, Cloud KMS encryption, noisy-clinic acoustic &amp; 50-session concurrency benchmarks, 1-clinic supervised pilot.
+          </div>
+          <div style="font-size: 12px; color: #334155;">
+            <strong style="color: #a85d0f;">Phase 3 · Weeks 7–12 (Clinical Scale)</strong><br/>
+            Independent DPDP / ABDM / security review, EHR &amp; LIMS adapters, multi-facility SLA monitoring &amp; continuous Forge regression CI.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="page-num">11 / 12</div>
+    <div class="footer-bar"><img src="../pdf_ref/orig-p2.png" alt="" /></div>
+  </section>
+
+  <!-- ==================== SLIDE 12: CLOSING ==================== -->
+  <section class="slide closing-slide">
+    <div class="closing-hero-wrap">
+      <img src="../pdf_ref/orig-p12.png" alt="YourStory Build with Google Gemini Closing" />
+      <div class="closing-hero-fade"></div>
+    </div>
+    <div class="closing-bottom">
+      <div class="closing-thanks">Thank you</div>
+      <div class="closing-tagline">
+        VaaniGrid &mdash; Speak naturally. Show clearly. Verify every action.
+      </div>
+      <div class="closing-pills">
+        <div class="closing-pill">Live Multilingual VoiceOps</div>
+        <div class="closing-pill">7-ID &amp; Multimodal Vision</div>
+        <div class="closing-pill">13 Governed Capabilities</div>
+        <div class="closing-pill">26 / 26 Safety Evals</div>
+        <div class="closing-pill">67 / 67 Tests Passing</div>
+        <div class="closing-pill">VaaniGrid Forge</div>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>

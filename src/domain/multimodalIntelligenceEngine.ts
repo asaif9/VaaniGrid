@@ -1,4 +1,4 @@
-import { searchPatientsInFacility } from './patientMatcher';
+import { searchPatientsInFacility } from './patientMatcher.ts';
 import type {
   Appointment,
   ClinicalCatalogueEntry,
@@ -7,7 +7,7 @@ import type {
   ServiceRequestRef,
   SpecimenTask,
   SupportedLanguage,
-} from './types';
+} from './types.ts';
 
 export type MultimodalInteractionPattern =
   | 'VOICE_ONLY'

@@ -2,28 +2,27 @@ import 'dotenv/config';
 import express from 'express';
 import http from 'node:http';
 import path from 'path';
-import { createServer as createViteServer } from 'vite';
-import { AGENT_CAPABILITY_REGISTRY } from './src/domain/agentCapabilityRegistry';
-import { runReleaseBlockingEvaluationSuite } from './src/domain/agentEvaluationSuite';
-import { healthOpsStore } from './src/domain/healthOpsStore';
-import { searchPatientsInFacility } from './src/domain/patientMatcher';
+import { AGENT_CAPABILITY_REGISTRY } from './src/domain/agentCapabilityRegistry.ts';
+import { runReleaseBlockingEvaluationSuite } from './src/domain/agentEvaluationSuite.ts';
+import { healthOpsStore } from './src/domain/healthOpsStore.ts';
+import { searchPatientsInFacility } from './src/domain/patientMatcher.ts';
 import {
   buildHarborTaskPackage,
   buildHealthOpsRepositoryManifest,
   forgeStore,
-} from './src/domain/forgeEngine';
+} from './src/domain/forgeEngine.ts';
 import {
   SAMPLE_IDENTITY_CARDS,
   type CaptureChannel,
   type ImageQualityMetrics,
-} from './src/domain/identityDocumentEngine';
+} from './src/domain/identityDocumentEngine.ts';
 import {
   getMultimodalPresetsForFacility,
   type ExtractedVisualPayload,
-} from './src/domain/multimodalIntelligenceEngine';
-import { ModelSecurityGateway } from './src/domain/securityGateway';
-import type { ClinicOperationalProfile } from './src/domain/clinicConfig';
-import type { AnalyticsViewId, SupportedLanguage } from './src/domain/types';
+} from './src/domain/multimodalIntelligenceEngine.ts';
+import { ModelSecurityGateway } from './src/domain/securityGateway.ts';
+import type { ClinicOperationalProfile } from './src/domain/clinicConfig.ts';
+import type { AnalyticsViewId, SupportedLanguage } from './src/domain/types.ts';
 import {
   extractIdentityDocumentWithGemini,
   extractMultimodalClinicalEvidenceWithGemini,
@@ -31,8 +30,8 @@ import {
   parseMultilingualHealthcareUtterance,
   synthesizeSpokenReadback,
   transcribeAudioClip,
-} from './src/server/geminiService';
-import { attachLiveVoiceGateway } from './src/server/liveVoiceGateway';
+} from './src/server/geminiService.ts';
+import { attachLiveVoiceGateway } from './src/server/liveVoiceGateway.ts';
 
 const ALLOWED_ANALYTICS_VIEWS: AnalyticsViewId[] = [
   'department_turnaround',
@@ -43,7 +42,7 @@ const ALLOWED_ANALYTICS_VIEWS: AnalyticsViewId[] = [
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
 
   app.use(express.json({ limit: '20mb' }));
 
@@ -1176,6 +1175,7 @@ async function startServer() {
 
   // Vite middleware in dev, static dist in prod
   if (process.env.NODE_ENV !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
     const hmrDisabled = process.env.DISABLE_HMR === 'true';
     const vite = await createViteServer({
       server: {

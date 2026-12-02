@@ -2,12 +2,12 @@ import {
   computePhoneticKey,
   normalizePatientName,
   trigramSimilarity,
-} from './patientMatcher';
+} from './patientMatcher.ts';
 import type {
   FhirPatient,
   IdentityVerificationTier,
   StaffMember,
-} from './types';
+} from './types.ts';
 
 export type IdentityDocumentType =
   | 'AADHAAR'

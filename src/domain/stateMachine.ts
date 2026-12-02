@@ -1,5 +1,5 @@
-import { issueConfirmationChallenge } from './securityGateway';
-import type { TransactionProposal, WorkflowEvent, WorkflowRun, WorkflowState } from './types';
+import { issueConfirmationChallenge } from './securityGateway.ts';
+import type { TransactionProposal, WorkflowEvent, WorkflowRun, WorkflowState } from './types.ts';
 
 export const ALLOWED_TRANSITIONS: Record<WorkflowState, WorkflowState[]> = {
   RECEIVED: ['UNDERSTANDING', 'REJECTED', 'CANCELLED', 'FAILED'],

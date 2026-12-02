@@ -1,5 +1,5 @@
-import { PrivacyRedactionService } from './securityGateway';
-import type { OperationalAction, StaffMember, StaffRole } from './types';
+import { PrivacyRedactionService } from './securityGateway.ts';
+import type { OperationalAction, StaffMember, StaffRole } from './types.ts';
 
 export interface PolicyEvaluation {
   allowed: boolean;
