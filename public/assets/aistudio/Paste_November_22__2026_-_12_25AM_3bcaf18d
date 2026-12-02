@@ -1,0 +1,1401 @@
+# **VaaniGrid — Final Project Architecture**
+
+
+
+Project direction finalized
+
+Integrated product
+
+
+
+# **VaaniGrid HealthOps**
+
+**A multilingual, voice-first agentic healthcare operations platform, powered by Gemini, that converts spoken instructions into verified healthcare workflows — with human oversight, transaction safety and a complete audit trail.**
+
+We will build two integrated products:
+
+1. **VaaniGrid HealthOps:** The healthcare operations platform.
+2. **VaaniGrid Forge:** The reusable AI coding task-generation and evaluation framework, using HealthOps as its real-world reference repository.
+
+The architecture will be optimized for a small development team of 1–3 people, rather than an unnecessarily complicated enterprise architecture.
+
+## **1. Product definition**
+
+[Dharmawala Hospital - Swami Vivekanand Health Mission Society](https://images.openai.com/static-rsc-4/IFtAfN5aB7kqRTtn5fGJikQz996ZFhoSAgCo0qG4thyA2zKM7ahrQDAn63jNMi6kP_Bwuu9h9wcg17AevTkN-p1oTGDC4OZ7gYNLJZqCFh4tV-EnbH8dwU0MuaccZQfBjPwqT9hTiBYIyRLiPR8zkzlsv0nvmf8NtY59NXASMVo?purpose=inline)
+
+[PSP Medical College Hospital and Research Institute](https://images.openai.com/static-rsc-4/wd-y1EbpyatmkYMsctBN_WZ71gQpE6k9X_PIVpwJolHYaVWpDCEXGQc66MMF2nKt3oZoxp9Z2D3Sy9diZO34rwBQPWT7vP2fa4XxEZziwSxioA5oe-qSlR-iPT0pwvXYwA5Ti12ioPDkR7dVmvhv7J_ZySGbnMbLfWNQoHb-6vQ?purpose=inline)
+
+[Transforming supply chains for equitable health access in India | PATH](https://images.openai.com/static-rsc-4/AaKSxVb6g5sMR0GoNtVtodNZRgpF5ANqnpsFWMKr3RdWwYTzSSoh2PTEdLBd6Sw5xCXSFlAbCjQ4pc0W9hDNWNVDipixV6HCLFaawCYYMv31zMVb69IKdcpbvMKgmYtt2l6XDjlc5UtqhcY918idnr8YHNfZBM0H4UdWR7gXbYk?purpose=inline)
+
+11
+
+### **Target users**
+
+We will initially target small and medium-sized hospitals, clinics, diagnostic centres and pharmacy operations in India.
+
+| User                   | What they do using VaaniGrid                                           |
+| ---------------------- | ---------------------------------------------------------------------- |
+| Nurse                  | Record patient-care observations and approved operational updates      |
+| Receptionist           | Register patients and coordinate appointments                          |
+| Pharmacist             | Record stock receipts, expiry and medicine returns                     |
+| Lab technician         | Update sample collection and test-processing status                    |
+| Inventory manager      | Track medical supplies and reorder requirements                        |
+| Hospital administrator | Approve exceptions and monitor operations                              |
+| Doctor                 | Review and authorize clinical decisions within their professional role |
+
+### **The problem we are solving**
+
+Healthcare operations involve many manual activities:
+
+- Repeated data entry across multiple systems.
+- Patient registration and appointment coordination.
+- Medicine and medical-supply inventory updates.
+- Laboratory sample tracking.
+- Discharge and billing coordination.
+- Medical equipment maintenance records.
+- Expiry and shortage reporting.
+- Administrative approvals.
+
+Staff often use a combination of paper, spreadsheets, phone calls and hospital management systems.
+
+Our opportunity is to make these workflows voice-first.
+
+**Important product boundary:** The initial version will automate administrative and operational workflows, not autonomous diagnosis, prescribing, treatment recommendations or clinical decision-making. Clinical observations will be recorded as attributed information for review, not converted into AI-approved medical decisions.
+
+## **2. The flagship use case**
+
+I recommend making this our primary demonstration:
+
+**Voice-driven hospital operations: Patient registration + laboratory sample coordination + pharmacy inventory management.**
+
+This is more interesting than building only a voice-based appointment booking application because it demonstrates multiple connected systems and a complete operational lifecycle.
+
+### **Example scenario**
+
+A nurse speaks in Hinglish:
+
+> "Patient Rahul Sharma ka registration karo. Doctor appointment 11 baje chahiye. CBC aur sugar test ke liye sample collection request create karo."
+
+VaaniGrid should:
+
+1. Identify the employee and verify authorization.
+2. Search for an existing patient.
+3. Detect whether the patient is already registered.
+4. Ask for missing mandatory demographic information.
+5. Create or retrieve the patient registration record.
+6. Check the doctor's appointment availability.
+7. Create an appointment request.
+8. Create laboratory orders only after authorized clinician approval.
+9. Create the sample collection workflow.
+10. Confirm all completed actions through voice.
+
+If the employee corrects the patient's name or appointment time, the system updates the pending proposal before execution.
+
+If the patient already exists, it should not create another patient record.
+
+If a doctor must authorize a laboratory order, the system must request that authorization instead of bypassing it.
+
+This one scenario demonstrates natural language, business context, multi-agent collaboration, exception handling, human intervention and backend execution.
+
+# **3. Overall technical architecture**
+
+We will use a modular monolith for the initial backend, with separately deployed voice and background-processing services.
+
+This is deliberate: a small team should be able to develop, test and deploy the system without managing ten independent microservices.
+
+[Helping Healthcare Move From Data to Agentic Action | by Alex Burdenko | Mar, 2026 | Medium](https://images.openai.com/static-rsc-4/f-QPbwa7CLrCnsSjb57Ad-kXA7LN7G7xsHbySplCOR1iB_5FTao_zKbz6LjLWRV7avyOBiEKuKobzor6bgC1_dPYePuxPOG8dQWwh2EyMcTmCFCRsBjLhrozTj9iRySJ80cs_x0jPEnYKfWpGanmQ0sNvPvwqiUUZGIuQfpq5yA?purpose=inline)
+
+[medium.com](https://medium.com/%40alex.burdenko/helping-healthcare-move-from-data-to-agentic-action-5716e6f2ed85?utm_source=chatgpt.com)
+
+## **3.1 Architecture layers**
+
+\#chatgpt-mermaid-\_r_22f\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_22f\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_22f\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_22f\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_22f\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_22f\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_22f\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_22f\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_22f\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_22f\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_22f\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_22f\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_22f\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_22f\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-\_r_22f\_ p{margin:0;}#chatgpt-mermaid-\_r_22f\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_22f\_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_22f\_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_22f\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_22f\_ .label text,#chatgpt-mermaid-\_r_22f\_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_22f\_ .node rect,#chatgpt-mermaid-\_r_22f\_ .node circle,#chatgpt-mermaid-\_r_22f\_ .node ellipse,#chatgpt-mermaid-\_r_22f\_ .node polygon,#chatgpt-mermaid-\_r_22f\_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_22f\_ .rough-node .label text,#chatgpt-mermaid-\_r_22f\_ .node .label text,#chatgpt-mermaid-\_r_22f\_ .image-shape .label,#chatgpt-mermaid-\_r_22f\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_22f\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_22f\_ .rough-node .label,#chatgpt-mermaid-\_r_22f\_ .node .label,#chatgpt-mermaid-\_r_22f\_ .image-shape .label,#chatgpt-mermaid-\_r_22f\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_22f\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_22f\_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_22f\_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_22f\_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-\_r_22f\_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-\_r_22f\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_22f\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_22f\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_22f\_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-\_r_22f\_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-\_r_22f\_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_22f\_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_22f\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_22f\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_22f\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_22f\_ .icon-shape,#chatgpt-mermaid-\_r_22f\_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_22f\_ .icon-shape p,#chatgpt-mermaid-\_r_22f\_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-\_r_22f\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_22f\_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_22f\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_22f\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_22f\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_22f\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_22f\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_22f\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_22f\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_22f\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_22f\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_22f\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_22f\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_22f\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_22f\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_22f\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_22f\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_22f\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_22f\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_22f\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_22f\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_22f\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_22f\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_22f\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_22f\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_22f\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-\_r_22f\_ .node rect,#chatgpt-mermaid-\_r_22f\_ .node circle,#chatgpt-mermaid-\_r_22f\_ .node ellipse,#chatgpt-mermaid-\_r_22f\_ .node polygon,#chatgpt-mermaid-\_r_22f\_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_22f\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_22f\_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2,2;}#chatgpt-mermaid-\_r_22f\_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_22f\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_22f\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}6. Infrastructure5. Data Layer4. Deterministic Business Services3. Agent Intelligence - ADK2. Voice Intelligence1. User ExperiencePub/SubCloud Logging / MonitoringSecret Manager / KMSCloud SQL PostgreSQLCloud Healthcare API - FHIRR4Cloud StorageBigQueryIdentity and AccessPatient ServiceAppointment ServiceLab Workflow ServiceInventory ServiceApproval ServiceOrchestratorPatient and Context AgentWorkflow AgentPolicy and Safety AgentTransaction AgentVerification and Audit AgentCloud Run Voice GatewayGemini Live APIConversation State ManagerNurse / ReceptionistPharmacist / Lab TechnicianManager / DoctorReact PWA - Voice +Dashboard
+
+## **3.2 Technology decisions**
+
+| Component                 | Selected technology           | Reason                                      |
+| ------------------------- | ----------------------------- | ------------------------------------------- |
+| Frontend                  | React + TypeScript PWA        | Mobile-first, microphone access, dashboard  |
+| Backend                   | Python + FastAPI              | Fast development, healthcare APIs, testing  |
+| Voice                     | Gemini Live API               | Native real-time audio interaction          |
+| Agent framework           | Google ADK                    | Specialized agents and orchestration        |
+| AI models                 | Gemini on Google Cloud        | Language understanding and reasoning        |
+| Operational database      | Cloud SQL PostgreSQL          | ACID transactions and relational integrity  |
+| Clinical interoperability | Cloud Healthcare API, FHIR R4 | Standardized patient and clinical resources |
+| Workflow events           | Pub/Sub                       | Asynchronous processing                     |
+| Background execution      | Cloud Run Jobs / Cloud Tasks  | Long-running and retryable work             |
+| File evidence             | Cloud Storage                 | Documents and optional images               |
+| Analytics                 | BigQuery                      | Operational KPIs                            |
+| Authentication            | Identity Platform + IAM       | Employee identity and access                |
+| Monitoring                | Cloud Monitoring and Logging  | Tracing and performance                     |
+
+Google Cloud Healthcare API supports FHIR, HL7v2 and DICOM. We should use FHIR R4 as our initial interoperability standard rather than inventing proprietary clinical resource formats.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://docs.cloud.google.com\&sz=32)
+
+Google Cloud Documentation+1
+
+
+
+# **4. Agent architecture and contracts**
+
+## **4.1 Final agent design**
+
+For the healthcare version, I recommend six logical agents.
+
+
+
+6 logical agents
+
+&#x20;1 orchestrator + 5 specialists
+
+
+
+| Agent                         | Responsibility                                                  | Can execute writes?          |
+| ----------------------------- | --------------------------------------------------------------- | ---------------------------- |
+| 1. Orchestrator               | Understands intent, plans and delegates                         | No direct writes             |
+| 2. Patient Context Agent      | Patient matching, identity and records                          | Read only                    |
+| 3. Workflow Agent             | Registration, appointments, lab and inventory workflow planning | No direct writes             |
+| 4. Policy & Safety Agent      | Role authorization, consent, restrictions and exceptions        | No direct writes             |
+| 5. Transaction Agent          | Executes approved business operations                           | Only through authorized APIs |
+| 6. Verification & Audit Agent | Checks outcomes and creates audit evidence                      | Audit writes only            |
+
+The distinction is important:
+
+- The orchestrator coordinates.
+- Specialists reason within their bounded responsibilities.
+- Deterministic services enforce actual business rules.
+- The database controls transaction consistency.
+- Human professionals make clinical decisions.
+
+We should not make every agent an independent autonomous process. They are logical specialists invoked through ADK. This avoids unnecessary latency and cost.
+
+ADK supports coordinator and specialist patterns, but its Python and TypeScript template workflow agents have been deprecated in favor of graph-based workflows for new implementations. We should use the current graph-based workflow approach rather than building around deprecated SequentialAgent and ParallelAgent patterns.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub+1
+
+
+
+## **4.2 Agent contracts**
+
+Every agent must have a well-defined input, output, permitted tools and restrictions.
+
+### **Agent 1: Orchestrator**
+
+**OrchestratorAgent**
+
+Coordinator
+
+**Input**
+
+- Session ID
+- Authenticated employee ID
+- User utterance
+- Conversation state
+- Facility ID
+
+**Output**
+
+- Identified intent
+- Required workflow
+- Delegation plan
+- Clarification request
+- Proposed response
+
+**Tools**
+
+- invoke_patient_context
+- invoke_workflow
+- invoke_policy
+- invoke_transaction
+- invoke_verification
+
+**Restrictions:** Cannot directly modify patient records or approve clinical orders.
+
+### **Agent 2: Patient Context Agent**
+
+Responsibilities:
+
+- Find existing patient records.
+- Match patients using multiple identifiers.
+- Identify duplicate-registration risks.
+- Retrieve authorized contextual information.
+- Return ambiguity instead of guessing.
+
+Example:
+
+"Rahul Sharma" should not automatically select the first matching patient.
+
+If multiple patients match, ask for a second identifier such as date of birth or registered phone number, according to the facility's identity verification policy.
+
+### **Agent 3: Workflow Agent**
+
+Responsibilities:
+
+- Determine which operational workflow is requested.
+- Build a dependency graph.
+- Identify mandatory information.
+- Decide which steps can run in parallel.
+- Track completion and pending steps.
+
+Example dependency graph:
+
+\#chatgpt-mermaid-\_r_233\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_233\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_233\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_233\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_233\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_233\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_233\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_233\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_233\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_233\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_233\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_233\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_233\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_233\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-\_r_233\_ p{margin:0;}#chatgpt-mermaid-\_r_233\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_233\_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_233\_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_233\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_233\_ .label text,#chatgpt-mermaid-\_r_233\_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_233\_ .node rect,#chatgpt-mermaid-\_r_233\_ .node circle,#chatgpt-mermaid-\_r_233\_ .node ellipse,#chatgpt-mermaid-\_r_233\_ .node polygon,#chatgpt-mermaid-\_r_233\_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_233\_ .rough-node .label text,#chatgpt-mermaid-\_r_233\_ .node .label text,#chatgpt-mermaid-\_r_233\_ .image-shape .label,#chatgpt-mermaid-\_r_233\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_233\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_233\_ .rough-node .label,#chatgpt-mermaid-\_r_233\_ .node .label,#chatgpt-mermaid-\_r_233\_ .image-shape .label,#chatgpt-mermaid-\_r_233\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_233\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_233\_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_233\_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_233\_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-\_r_233\_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-\_r_233\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_233\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_233\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_233\_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-\_r_233\_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-\_r_233\_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_233\_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_233\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_233\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_233\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_233\_ .icon-shape,#chatgpt-mermaid-\_r_233\_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_233\_ .icon-shape p,#chatgpt-mermaid-\_r_233\_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-\_r_233\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_233\_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_233\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_233\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_233\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_233\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_233\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_233\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_233\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_233\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_233\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_233\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_233\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_233\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_233\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_233\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_233\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_233\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_233\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_233\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_233\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_233\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_233\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_233\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_233\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_233\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-\_r_233\_ .node rect,#chatgpt-mermaid-\_r_233\_ .node circle,#chatgpt-mermaid-\_r_233\_ .node ellipse,#chatgpt-mermaid-\_r_233\_ .node polygon,#chatgpt-mermaid-\_r_233\_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_233\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_233\_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2,2;}#chatgpt-mermaid-\_r_233\_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_233\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_233\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}Patient identifiedPatient registrationAppointment requestClinical order authorizationLab sample collection taskSample status trackingFinal workflow summary
+
+### **Agent 4: Policy & Safety Agent**
+
+Responsibilities:
+
+- Check employee permissions.
+- Verify consent requirements.
+- Check doctor authorization.
+- Enforce facility-specific rules.
+- Detect unsafe or out-of-scope instructions.
+- Escalate uncertain clinical information.
+
+Examples:
+
+| Request                        | Decision                          |
+| ------------------------------ | --------------------------------- |
+| Register a patient             | Allowed with proper authorization |
+| Book appointment               | Allowed within scheduling rules   |
+| Request CBC test               | Requires authorized order         |
+| Change medication dosage       | Escalate to authorized clinician  |
+| View another patient's records | Deny unless access is authorized  |
+| Modify a completed lab result  | Restricted correction workflow    |
+
+### **Agent 5: Transaction Agent**
+
+This agent is the only specialist that can request operational writes.
+
+Its permitted tools should be narrowly scoped:
+
+```
+register_patient()create_appointment_request()create_sample_collection_task()update_sample_status()record_inventory_receipt()create_stock_adjustment()submit_approval_request()
+```
+
+No arbitrary SQL execution. No unrestricted database access. No model-generated API endpoints.
+
+The transaction service independently verifies the actor, permission, resource state and idempotency key before performing the write.
+
+### **Agent 6: Verification & Audit Agent**
+
+Responsibilities:
+
+- Verify that the operation actually completed.
+- Compare related records.
+- Detect incomplete workflows.
+- Associate evidence with transaction IDs.
+- Produce an audit summary.
+- Generate a truthful user confirmation.
+
+If an appointment was requested but not confirmed, it must say "request submitted", not "appointment booked".
+
+# **5. Standard agent communication contract**
+
+We should implement a common Pydantic schema for every agent.
+
+This prevents different agents from passing inconsistent or unstructured information.
+
+```
+from enum import Enumfrom typing import Anyfrom pydantic import BaseModel, Fieldclass AgentStatus(str, Enum):    SUCCESS = "success"    NEEDS_CLARIFICATION = "needs_clarification"    NEEDS_APPROVAL = "needs_approval"    REJECTED = "rejected"    FAILED = "failed"class AgentRequest(BaseModel):    request_id: str    session_id: str    workflow_id: str    facility_id: str    actor_id: str    intent: str    payload: dict[str, Any] = Field(default_factory=dict)    language: str    correlation_id: strclass AgentResponse(BaseModel):    agent_name: str    status: AgentStatus    result: dict[str, Any] = Field(default_factory=dict)    missing_fields: list[str] = []    clarification: str | None = None    approval_required: bool = False    approval_type: str | None = None    evidence_ids: list[str] = []    errors: list[str] = []class TransactionProposal(BaseModel):    proposal_id: str    workflow_id: str    action: str    resource_type: str    resource_id: str | None = None    proposed_changes: dict[str, Any]    requires_user_confirmation: bool = True    requires_human_approval: bool = False    idempotency_key: str
+```
+
+The schema is the communication contract, not the authorization mechanism. Authorization must be checked again by the backend.
+
+## **5.1 Workflow state machine**
+
+Every operation should follow this lifecycle:
+
+\#chatgpt-mermaid-\_r_242\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_242\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_242\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_242\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_242\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_242\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_242\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_242\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_242\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_242\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_242\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_242\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_242\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_242\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-\_r_242\_ p{margin:0;}#chatgpt-mermaid-\_r_242\_ defs [id$="-barbEnd"]{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_242\_ g.stateGroup text{fill:rgb(31, 78, 148);stroke:none;font-size:10px;}#chatgpt-mermaid-\_r_242\_ g.stateGroup text{fill:rgb(237, 237, 237);stroke:none;font-size:10px;}#chatgpt-mermaid-\_r_242\_ g.stateGroup .state-title{font-weight:bolder;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_242\_ g.stateGroup rect{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_242\_ g.stateGroup line{stroke:rgb(175, 175, 175);stroke-width:1;}#chatgpt-mermaid-\_r_242\_ .transition{stroke:rgb(175, 175, 175);stroke-width:1;fill:none;}#chatgpt-mermaid-\_r_242\_ .stateGroup .composit{fill:transparent;border-bottom:1px;}#chatgpt-mermaid-\_r_242\_ .stateGroup .alt-composit{fill:#e0e0e0;border-bottom:1px;}#chatgpt-mermaid-\_r_242\_ .state-note{stroke:rgb(58, 132, 63);fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_242\_ .state-note text{fill:rgb(237, 237, 237);stroke:none;font-size:10px;}#chatgpt-mermaid-\_r_242\_ .stateLabel .box{stroke:none;stroke-width:0;fill:rgb(9, 23, 44);opacity:0.5;}#chatgpt-mermaid-\_r_242\_ .edgeLabel .label rect{fill:rgb(9, 23, 44);opacity:0.5;}#chatgpt-mermaid-\_r_242\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_242\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_242\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_242\_ .edgeLabel .label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_242\_ .label div .edgeLabel{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_242\_ .stateLabel text{fill:rgb(237, 237, 237);font-size:10px;font-weight:bold;}#chatgpt-mermaid-\_r_242\_ .node circle.state-start{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_242\_ .node .fork-join{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_242\_ .node circle.state-end{fill:rgb(31, 78, 148);stroke:transparent;stroke-width:1.5;}#chatgpt-mermaid-\_r_242\_ .end-state-inner{fill:transparent;stroke-width:1.5;}#chatgpt-mermaid-\_r_242\_ .node rect{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_242\_ .node polygon{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_242\_ [id$="-barbEnd"]{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_242\_ .statediagram-cluster rect{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_242\_ .cluster-label,#chatgpt-mermaid-\_r_242\_ .nodeLabel{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_242\_ .statediagram-cluster rect.outer{rx:5px;ry:5px;}#chatgpt-mermaid-\_r_242\_ .statediagram-state .divider{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_242\_ .statediagram-state .title-state{rx:5px;ry:5px;}#chatgpt-mermaid-\_r_242\_ .statediagram-cluster.statediagram-cluster .inner{fill:transparent;}#chatgpt-mermaid-\_r_242\_ .statediagram-cluster.statediagram-cluster-alt .inner{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_242\_ .statediagram-cluster .inner{rx:0;ry:0;}#chatgpt-mermaid-\_r_242\_ .statediagram-state rect.basic{rx:5px;ry:5px;}#chatgpt-mermaid-\_r_242\_ .statediagram-state rect.divider{stroke-dasharray:10,10;fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_242\_ .note-edge{stroke-dasharray:5;}#chatgpt-mermaid-\_r_242\_ .statediagram-note rect{fill:rgb(48, 48, 48);stroke:rgb(58, 132, 63);stroke-width:1px;rx:0;ry:0;}#chatgpt-mermaid-\_r_242\_ .statediagram-note rect{fill:rgb(48, 48, 48);stroke:rgb(58, 132, 63);stroke-width:1px;rx:0;ry:0;}#chatgpt-mermaid-\_r_242\_ .statediagram-note text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_242\_ .statediagram-note .nodeLabel{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_242\_ .statediagram .edgeLabel{color:red;}#chatgpt-mermaid-\_r_242\_ [id$="-dependencyStart"],#chatgpt-mermaid-\_r_242\_ [id$="-dependencyEnd"]{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);stroke-width:1;}#chatgpt-mermaid-\_r_242\_ .statediagramTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_242\_ [data-look="neo"].statediagram-cluster rect{fill:rgb(9, 23, 44);stroke:url(#chatgpt-mermaid-\_r_242\_-gradient);stroke-width:1;}#chatgpt-mermaid-\_r_242\_ [data-look="neo"].statediagram-cluster rect.outer{rx:5px;ry:5px;filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_242\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_242\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_242\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_242\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_242\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_242\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_242\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_242\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_242\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_242\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_242\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_242\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_242\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_242\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_242\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_242\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_242\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_242\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}RECEIVEDUNDERSTANDINGCLARIFICATIONVALIDATINGPROPOSEDREJECTEDUSER_CONFIRMEDCANCELLEDAWAITING_APPROVALEXECUTINGVERIFYINGCOMPLETEDRECONCILIATION_REQUIREDFAILEDAuthorizedRejectedReconciled
+
+A key rule: interruption of speech must never automatically authorize a transaction.
+
+The system can update the draft proposal, but it must repeat the required confirmation before executing.
+
+# **6. Database architecture and schema**
+
+I recommend two distinct data stores:
+
+1. **Cloud SQL PostgreSQL:** Operational data, workflow state, appointments, inventory, approvals and audit references.
+2. **Cloud Healthcare API – FHIR R4:** Interoperable clinical resources and healthcare records.
+
+We should not create duplicate sources of truth for clinical data.
+
+For example, the patient identity resource can live in FHIR, while the operational workflow database stores the FHIR resource reference and the state of the registration workflow.
+
+For the initial demo, we can implement a local FHIR adapter backed by synthetic data, then switch to the managed FHIR store.
+
+## **6.1 Entity relationship design**
+
+\#chatgpt-mermaid-\_r_249\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_249\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_249\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_249\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_249\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_249\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_249\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_249\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_249\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_249\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_249\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_249\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_249\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_249\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-\_r_249\_ p{margin:0;}#chatgpt-mermaid-\_r_249\_ .entityBox{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_249\_ .relationshipLabelBox{fill:rgb(48, 48, 48);opacity:0.7;background-color:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_249\_ .relationshipLabelBox rect{opacity:0.5;}#chatgpt-mermaid-\_r_249\_ .labelBkg{background-color:rgba(48, 48, 48, 0.5);}#chatgpt-mermaid-\_r_249\_ .edgeLabel{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_249\_ .edgeLabel .label rect{fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_249\_ .edgeLabel .label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_249\_ .edgeLabel .label{fill:rgb(31, 78, 148);font-size:14px;}#chatgpt-mermaid-\_r_249\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_249\_ .edge-pattern-dashed{stroke-dasharray:8,8;}#chatgpt-mermaid-\_r_249\_ .node rect,#chatgpt-mermaid-\_r_249\_ .node circle,#chatgpt-mermaid-\_r_249\_ .node ellipse,#chatgpt-mermaid-\_r_249\_ .node polygon{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_249\_ .relationshipLine{stroke:rgb(175, 175, 175);stroke-width:1px;fill:none;}#chatgpt-mermaid-\_r_249\_ .marker{fill:none!important;stroke:rgb(175, 175, 175)!important;stroke-width:1;}#chatgpt-mermaid-\_r_249\_ [data-look=neo].labelBkg{background-color:rgba(48, 48, 48, 0.5);}#chatgpt-mermaid-\_r_249\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_249\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_249\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_249\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_249\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_249\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_249\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_249\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_249\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_249\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_249\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_249\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_249\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_249\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_249\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_249\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_249\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_249\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}FACILITYuuididPKstringnamestringcodeSTAFFuuididPKuuidfacility_idFKstringrolestringstatusWORKFLOW_RUNuuididPKuuidfacility_idFKuuidinitiated_byFKstringworkflow_typestringstatusWORKFLOW_EVENTuuididPKuuidworkflow_idFKstringevent_typeAPPROVALuuididPKuuidworkflow_idFKuuidapprover_idFKstringstatusAUDIT_EVENTuuididPKuuidworkflow_idFKstringactiontimestampcreated_atPATIENT_REFuuididPKstringfhir_resource_idstringfacility_idAPPOINTMENTuuididPKuuidpatient_ref_idFKstringstatustimestampscheduled_atSERVICE_REQUEST_REFuuididPKuuidpatient_ref_idFKstringfhir_resource_idstringauthorization_statusSPECIMEN_TASKuuididPKuuidservice_request_idFKstringstatusINVENTORY_ITEMuuididPKuuidfacility_idFKstringitem_codeintreorder_levelSTOCK_MOVEMENTuuididPKuuidinventory_item_idFKintquantity_deltaemploysownsinitiatesgeneratesrequestsrecordshashascreatesmaintainsrecordsdecides
+
+## **6.2 Database table specification**
+
+| Table                | Important columns                             | Purpose                        |
+| -------------------- | --------------------------------------------- | ------------------------------ |
+| facilities           | id, name, code, timezone                      | Hospital/clinic tenant         |
+| staff                | id, facility_id, role, status                 | Employees                      |
+| role_permissions     | role, permission, resource                    | RBAC                           |
+| patient_refs         | id, fhir_resource_id, facility_id             | Reference to FHIR patient      |
+| workflow_runs        | id, workflow_type, status, initiated_by       | Main workflow                  |
+| workflow_events      | id, workflow_id, event_type, payload          | State transitions              |
+| appointments         | id, patient_ref_id, scheduled_at, status      | Scheduling                     |
+| service_request_refs | id, fhir_resource_id, authorization_status    | Clinical order references      |
+| specimen_tasks       | id, service_request_id, status                | Sample collection              |
+| inventory_items      | id, item_code, batch_number, expiry_date      | Medicine and supply stock      |
+| stock_movements      | id, item_id, quantity_delta, reason           | Stock ledger                   |
+| approvals            | id, workflow_id, approver_id, status          | Human decisions                |
+| consent_records      | id, patient_ref_id, consent_type, status      | Consent references             |
+| idempotency_keys     | key, operation, result_reference              | Duplicate execution protection |
+| audit_events         | id, actor_id, action, resource_ref, timestamp | Audit trail                    |
+| evidence_files       | id, workflow_id, storage_uri, evidence_type   | Document/photo references      |
+
+For auditability, the event records should be append-only at the application level. Corrections create additional events rather than overwriting history.
+
+## **6.3 Important database implementation**
+
+The following is the initial PostgreSQL foundation.
+
+```
+
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+CREATE TABLE facilities (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(200) NOT NULL,
+    facility_code VARCHAR(50) UNIQUE NOT NULL,
+    timezone VARCHAR(50) DEFAULT 'Asia/Kolkata',
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE staff (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    facility_id UUID NOT NULL REFERENCES facilities(id),
+    employee_code VARCHAR(50) NOT NULL,
+    role VARCHAR(50) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE',
+    UNIQUE(facility_id, employee_code)
+);
+
+CREATE TABLE patient_refs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    facility_id UUID NOT NULL REFERENCES facilities(id),
+    fhir_resource_id VARCHAR(150) NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    UNIQUE(facility_id, fhir_resource_id)
+);
+
+CREATE TABLE workflow_runs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    facility_id UUID NOT NULL REFERENCES facilities(id),
+    initiated_by UUID NOT NULL REFERENCES staff(id),
+    workflow_type VARCHAR(80) NOT NULL,
+    status VARCHAR(40) NOT NULL,
+    language VARCHAR(20),
+    state_version INTEGER NOT NULL DEFAULT 1,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE workflow_events (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    workflow_id UUID NOT NULL REFERENCES workflow_runs(id),
+    event_type VARCHAR(80) NOT NULL,
+    actor_type VARCHAR(30) NOT NULL,
+    actor_id VARCHAR(150),
+    payload JSONB NOT NULL DEFAULT '{}',
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE appointments (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    facility_id UUID NOT NULL REFERENCES facilities(id),
+    patient_ref_id UUID NOT NULL REFERENCES patient_refs(id),
+    scheduled_at TIMESTAMPTZ NOT NULL,
+    status VARCHAR(30) NOT NULL,
+    requested_by UUID NOT NULL REFERENCES staff(id),
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE approvals (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    workflow_id UUID NOT NULL REFERENCES workflow_runs(id),
+    approver_id UUID REFERENCES staff(id),
+    approval_type VARCHAR(80) NOT NULL,
+    status VARCHAR(30) NOT NULL DEFAULT 'PENDING',
+    decision_reason TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    decided_at TIMESTAMPTZ
+);
+
+CREATE TABLE idempotency_keys (
+    key VARCHAR(200) PRIMARY KEY,
+    operation VARCHAR(100) NOT NULL,
+    result_reference UUID,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX idx_workflow_status
+ON workflow_runs(facility_id, status);
+
+CREATE INDEX idx_workflow_events
+ON workflow_events(workflow_id, created_at);
+
+CREATE INDEX idx_appointments
+ON appointments(facility_id, scheduled_at, status);
+
+```
+
+This is the foundation, not the complete production schema. We will add inventory, specimen, authorization, consent, evidence and FHIR synchronization tables in their respective implementation phases.
+
+### **Database safety requirements**
+
+These are non-negotiable:
+
+- Every operational query must be scoped to a facility.
+- Every write must validate employee authorization.
+- Use database transactions for related writes.
+- Use unique idempotency keys.
+- Use optimistic locking for concurrent workflow updates.
+- Store timestamps in UTC and display facility-local time.
+- Never put patient names, phone numbers or medical details into ordinary application logs.
+- Never let the LLM generate SQL for execution.
+
+# **7. Google Cloud deployment architecture**
+
+## **7.1 Recommended deployment topology**
+
+[Implementa una arquitectura segura sin servidores con funciones de Cloud Run  |  Cloud Architecture Center  |  Google Cloud Documentation](https://images.openai.com/static-rsc-4/N1oSX89mex9q4UzHdngHR0j-GYP9onKACquTK4-xvokicYo17VyE2rLElBaeGBn-uDkZthBdSMQe4cbodtwCczg_uhEyKL-0qTAYtRc2Aj4no_Yd9u2freY9vxqpeWeL0MdpVNtuGUGXMI1VGYf1OZaQPCALPyr-ziGWJ2yd9y0?purpose=inline)
+
+[cloud.google.com](https://cloud.google.com/architecture/blueprints/serverless-functions-blueprint?hl=es-419\&utm_source=chatgpt.com)
+
+We will deploy four main application components.
+
+| Deployment        | Google service   | Responsibility                                  |
+| ----------------- | ---------------- | ----------------------------------------------- |
+| Frontend          | Firebase Hosting | React PWA                                       |
+| Voice gateway     | Cloud Run        | Secure WebSocket and Gemini Live session        |
+| Core API + agents | Cloud Run        | FastAPI, ADK, agent tools and business rules    |
+| Background worker | Cloud Run        | Approval notifications, retries, reconciliation |
+
+Additional services:
+
+- Cloud SQL PostgreSQL.
+- Cloud Healthcare API.
+- Firestore only if real-time client synchronization requires it.
+- Pub/Sub.
+- Cloud Storage.
+- BigQuery.
+- Secret Manager.
+- Cloud KMS.
+- Cloud Logging and Monitoring.
+- Artifact Registry.
+- Cloud Build.
+
+### **Why separate the voice gateway?**
+
+The voice gateway has a different workload from the business API.
+
+It needs to maintain an active bidirectional connection, manage audio streaming, handle interruptions and maintain session continuity.
+
+The core API handles shorter business requests.
+
+Google documents Cloud Run WebSocket support, but these connections are subject to service request timeouts. Clients must support reconnection and application state must be externalized rather than depending on a particular Cloud Run instance.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://docs.cloud.google.com\&sz=32)
+
+Google Cloud Documentation+1
+
+
+
+## **7.2 Voice communication sequence**
+
+Cloud SQL / FHIRBusiness ServicesADK OrchestratorGemini LiveVoice GatewayUser PWACloud SQL / FHIRBusiness ServicesADK OrchestratorGemini LiveVoice GatewayUser PWA#chatgpt-mermaid-\_r_24s\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_24s\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_24s\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_24s\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_24s\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_24s\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_24s\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_24s\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_24s\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_24s\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_24s\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_24s\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_24s\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_24s\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-\_r_24s\_ p{margin:0;}#chatgpt-mermaid-\_r_24s\_ .actor{stroke:rgb(31, 78, 148);fill:rgb(9, 23, 44);stroke-width:1;}#chatgpt-mermaid-\_r_24s\_ rect.actor.outer-path[data-look="neo"]{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_24s\_ rect.note[data-look="neo"]{stroke:rgb(58, 132, 63);fill:rgb(48, 48, 48);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_24s\_ text.actor>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_24s\_ .actor-line{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_24s\_ .innerArc{stroke-width:1.5;stroke-dasharray:none;}#chatgpt-mermaid-\_r_24s\_ .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_24s\_ .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_24s\_ [id$="-arrowhead"] path{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_24s\_ .sequenceNumber{fill:#505050;}#chatgpt-mermaid-\_r_24s\_ [id$="-sequencenumber"]{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_24s\_ [id$="-crosshead"] path{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_24s\_ .messageText{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_24s\_ .labelBox{stroke:rgba(255, 255, 255, 0.15);fill:rgb(0, 0, 0);filter:none;}#chatgpt-mermaid-\_r_24s\_ .labelText,#chatgpt-mermaid-\_r_24s\_ .labelText>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_24s\_ .loopText,#chatgpt-mermaid-\_r_24s\_ .loopText>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_24s\_ .sectionTitle,#chatgpt-mermaid-\_r_24s\_ .sectionTitle>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_24s\_ .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:rgba(255, 255, 255, 0.15);fill:rgba(255, 255, 255, 0.15);}#chatgpt-mermaid-\_r_24s\_ .note{stroke:rgb(58, 132, 63);fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_24s\_ .noteText,#chatgpt-mermaid-\_r_24s\_ .noteText>tspan{fill:rgb(237, 237, 237);stroke:none;font-weight:normal;}#chatgpt-mermaid-\_r_24s\_ .activation0{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_24s\_ .activation1{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_24s\_ .activation2{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_24s\_ .actorPopupMenu{position:absolute;}#chatgpt-mermaid-\_r_24s\_ .actorPopupMenuPanel{position:absolute;fill:rgb(9, 23, 44);box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#chatgpt-mermaid-\_r_24s\_ .actor-man circle,#chatgpt-mermaid-\_r_24s\_ line{fill:rgb(9, 23, 44);stroke-width:2px;}#chatgpt-mermaid-\_r_24s\_ g rect.rect{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_24s\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_24s\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_24s\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_24s\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_24s\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_24s\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_24s\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_24s\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_24s\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_24s\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_24s\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_24s\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_24s\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_24s\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_24s\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_24s\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_24s\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_24s\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}Open authenticated voice sessionSecure server-side sessionStream audioForward audioIntent and tool requestDelegate business operationValidate requestRead recordsBusiness contextValidation resultProposalExplain and request confirmationSpoken read-backConfirmAuthorized tool requestExecute approved workflowTransaction requestCommit transactionTransaction resultExecution statusVerification resultVerified outcomeSpoken confirmation
+
+The server-side session is important: Gemini Live's documented authentication model is server-to-server, and the client should communicate through an intermediate authenticated application server.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://docs.cloud.google.com\&sz=32)
+
+Google Cloud Documentation
+
+
+
+For longer operations, asynchronous function calling can let the voice conversation continue while backend work is running.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://docs.cloud.google.com\&sz=32)
+
+Google Cloud Documentation
+
+
+
+## **7.3 Cloud deployment environments**
+
+We should maintain three environments.
+
+| Environment | Purpose                           | Data                            |
+| ----------- | --------------------------------- | ------------------------------- |
+| Development | Developer testing                 | Synthetic patient records       |
+| Staging     | Integration and Harbor validation | Synthetic/de-identified records |
+| Production  | Actual hospital operations        | Protected patient information   |
+
+Suggested project separation:
+
+```
+vaanigrid-dev
+vaanigrid-staging
+vaanigrid-prod
+```
+
+Each environment must have separate service accounts, databases, secrets and access policies.
+
+### **Deployment region**
+
+For the India deployment, evaluate Mumbai (`asia-south1`) and Delhi (`asia-south2`) based on the actual availability of the selected Gemini model, ADK hosting option, Healthcare API and other services.
+
+Do not assume that every Google Cloud product or model is available in every region.
+
+For healthcare customers, the final deployment must be reviewed against their data-residency requirements, contractual obligations and applicable Indian privacy and healthcare rules.
+
+### **Security architecture**
+
+**Security controls**
+
+- Identity Platform for user authentication.
+- IAM service identities for service-to-service access.
+- Role-based and facility-scoped authorization.
+- Secret Manager for credentials.
+- Cloud KMS for encryption-key management.
+- Private networking for database connectivity.
+- Cloud Audit Logs for administrative and data access auditing.
+- Cloud Logging with PHI redaction.
+- Cloud Storage retention and access controls.
+- Consent and purpose-of-use checks.
+
+Google's Cloud Healthcare API provides audit logging for administrative and data-access operations. These logs should complement our application-level business audit trail rather than replace it.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://docs.cloud.google.com\&sz=32)
+
+Google Cloud Documentation+1
+
+
+
+**Compliance note:** Google Cloud availability of healthcare services does not itself make an application compliant. We need a security assessment, appropriate customer agreements, privacy controls, consent design and legal review before using real patient data.
+
+# **8. VaaniGrid repository structure**
+
+For a 1–3 developer team, I recommend a single monorepository.
+
+Python will power the backend, agents and Forge. React/TypeScript will power the frontend.
+
+The codebase will be modular, with explicit contracts between the voice, agent, business and data layers.
+
+## **8.1 Proposed repository**
+
+```
+
+vaanigrid/
+│
+├── README.md
+├── pyproject.toml
+├── package.json
+├── docker-compose.yml
+├── .env.example
+├── .gitignore
+│
+├── apps/
+│   │
+│   ├── web/
+│   │   ├── src/
+│   │   │   ├── components/
+│   │   │   │   ├── VoiceAssistant/
+│   │   │   │   ├── AgentActivity/
+│   │   │   │   ├── ApprovalPanel/
+│   │   │   │   ├── PatientSearch/
+│   │   │   │   └── Dashboard/
+│   │   │   ├── pages/
+│   │   │   ├── hooks/
+│   │   │   ├── services/
+│   │   │   ├── i18n/
+│   │   │   └── types/
+│   │   └── tests/
+│   │
+│   └── api/
+│       ├── main.py
+│       ├── config.py
+│       ├── dependencies.py
+│       │
+│       ├── voice/
+│       │   ├── gateway.py
+│       │   ├── gemini_live.py
+│       │   ├── session_manager.py
+│       │   ├── interruption.py
+│       │   └── language_router.py
+│       │
+│       ├── agents/
+│       │   ├── orchestrator.py
+│       │   ├── patient_context.py
+│       │   ├── workflow_agent.py
+│       │   ├── policy_agent.py
+│       │   ├── transaction_agent.py
+│       │   ├── audit_agent.py
+│       │   ├── contracts.py
+│       │   └── tools/
+│       │
+│       ├── workflows/
+│       │   ├── registration.py
+│       │   ├── appointments.py
+│       │   ├── laboratory.py
+│       │   ├── inventory.py
+│       │   └── state_machine.py
+│       │
+│       ├── domain/
+│       │   ├── patients/
+│       │   ├── appointments/
+│       │   ├── laboratory/
+│       │   ├── inventory/
+│       │   ├── approvals/
+│       │   └── audit/
+│       │
+│       ├── services/
+│       │   ├── identity.py
+│       │   ├── authorization.py
+│       │   ├── idempotency.py
+│       │   ├── reconciliation.py
+│       │   └── notification.py
+│       │
+│       ├── integrations/
+│       │   ├── gemini/
+│       │   ├── fhir/
+│       │   ├── cloud_sql/
+│       │   ├── pubsub/
+│       │   └── storage/
+│       │
+│       └── repositories/
+│
+├── forge/
+│   ├── pipeline/
+│   │   ├── orchestrator.py
+│   │   └── task_builder.py
+│   │
+│   ├── analyzers/
+│   │   ├── repository_analyzer.py
+│   │   ├── dependency_analyzer.py
+│   │   └── test_coverage_analyzer.py
+│   │
+│   ├── generators/
+│   │   ├── requirement_generator.py
+│   │   ├── instruction_generator.py
+│   │   ├── reference_generator.py
+│   │   └── test_generator.py
+│   │
+│   ├── validators/
+│   │   ├── harbor_validator.py
+│   │   ├── solvability.py
+│   │   ├── mutation_testing.py
+│   │   ├── regression_testing.py
+│   │   └── reproducibility.py
+│   │
+│   ├── evaluation/
+│   │   ├── runner.py
+│   │   ├── metrics.py
+│   │   └── reports.py
+│   │
+│   ├── templates/
+│   │   └── harbor-task/
+│   │
+│   └── tests/
+│
+├── database/
+│   ├── migrations/
+│   ├── seed/
+│   ├── schemas/
+│   └── test_fixtures/
+│
+├── infrastructure/
+│   ├── terraform/
+│   ├── cloudbuild/
+│   ├── docker/
+│   ├── monitoring/
+│   └── iam/
+│
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   ├── contract/
+│   ├── security/
+│   ├── e2e/
+│   └── voice/
+│
+├── evaluation/
+│   ├── voice_benchmarks/
+│   ├── agent_benchmarks/
+│   ├── transaction_benchmarks/
+│   └── baseline_metrics/
+│
+└── docs/
+    ├── architecture/
+    ├── agent_contracts/
+    ├── api/
+    ├── security/
+    ├── workflows/
+    └── harbor/
+
+```
+
+### **Why this structure?**
+
+It separates five important concerns:
+
+1. Voice communication.
+2. Agent intelligence.
+3. Deterministic business execution.
+4. Healthcare data integration.
+5. AI engineering evaluation.
+
+Forge should be independently executable against the HealthOps repository. It should not depend on the live hospital application being deployed.
+
+# **9. VaaniGrid Forge: Detailed Harbor task-generation architecture**
+
+This is the second half of our submission and must receive equal architectural attention.
+
+The objective is not simply to generate coding instructions using Gemini.
+
+The objective is to create a **repeatable strategy for generating solvable, realistic and discriminative software engineering tasks from a working repository.**
+
+## **9.1 Forge agent architecture**
+
+I recommend five specialist agents coordinated by one Forge pipeline controller.
+
+**Business requirement / GitHub issue**
+
+Example: Add multilingual appointment cancellation workflow
+
+**Forge Controller**
+
+Coordinates generation pipeline and maintains task provenance
+
+**1. Repository Analyst**
+
+Architecture, dependencies, starting commit and affected modules
+
+**2. Requirement Designer**
+
+Scope, acceptance criteria, constraints and task difficulty
+
+**3. Test Architect**
+
+Feature, edge-case, contract and regression tests
+
+**4. Reference Implementer**
+
+Independent reference implementation and patch
+
+**5. Independent Quality Evaluator**
+
+Solvability, mutation, regression, environment and packaging validation
+
+**Validated Harbor Task Package**
+
+Reproducible benchmark with reference solution and verification evidence
+
+These are logical agents, not necessarily six separate deployed services. Forge can execute them as sequential stages with isolated prompts and tool permissions.
+
+## **9.2 Task-generation pipeline**
+
+I would implement the following eight-stage methodology.
+
+| Stage | Process                   | Output                                    |
+| ----- | ------------------------- | ----------------------------------------- |
+| 1     | Repository discovery      | Architecture and dependency map           |
+| 2     | Requirement decomposition | Atomic feature requirements               |
+| 3     | Change-impact analysis    | Affected modules and regression scope     |
+| 4     | Task design               | Clear Harbor instruction                  |
+| 5     | Test generation           | Feature, negative and regression tests    |
+| 6     | Reference implementation  | Verified patch                            |
+| 7     | Independent validation    | Solvability and test sensitivity evidence |
+| 8     | Packaging                 | Harbor-ready artifact                     |
+
+### **Stage 1: Repository discovery**
+
+Forge should automatically inspect:
+
+- Programming language.
+- Framework and versions.
+- Dependencies.
+- Existing API contracts.
+- Database schema.
+- Test framework.
+- Test execution commands.
+- CI/CD configuration.
+- Existing functionality.
+- Starting Git commit.
+
+It should produce a repository manifest.
+
+Example:
+
+```
+repository:
+  name: vaanigrid
+  language: python
+  frontend: react
+  backend: fastapi
+  database: postgresql
+  agent_framework: google-adk
+  test_framework:
+    backend: pytest
+    frontend: vitest
+
+baseline:
+  git_commit: REQUIRED_SHA
+  dependencies_locked: true
+  existing_tests_pass: true
+
+environment:
+  python_version: "3.12"
+  database: postgresql
+  execution: docker
+```
+
+The actual versions and commit must be discovered from the supplied repository, not guessed.
+
+### **Stage 2: Requirement decomposition**
+
+Suppose the business request is:
+
+"Implement appointment cancellation in Hindi and Kannada with cancellation reasons, duplicate protection and notifications."
+
+Forge should break it into atomic requirements:
+
+1. Recognize appointment cancellation intent.
+2. Resolve the correct appointment.
+3. Validate employee permissions.
+4. Ask for a reason if mandatory.
+5. Check cancellation policy.
+6. Require additional authorization where necessary.
+7. Execute the cancellation.
+8. Prevent duplicate cancellation events.
+9. Generate confirmation in the selected language.
+10. Preserve audit history.
+
+Each requirement should have an explicit acceptance criterion.
+
+### **Stage 3: Change-impact analysis**
+
+Forge should identify:
+
+- Which modules need modification.
+- Which interfaces must remain unchanged.
+- Which database migrations are necessary.
+- Which existing tests might be affected.
+- Which security controls must remain in force.
+
+This is how we make tasks realistic rather than isolated programming puzzles.
+
+### **Stage 4: Task generation**
+
+Each task should define:
+
+- A specific development objective.
+- The expected behavior.
+- Existing implementation constraints.
+- Relevant API contracts.
+- Supported language and framework.
+- Explicit acceptance criteria.
+- What should not change.
+
+Do not disclose hidden test implementation details to the coding agent.
+
+### **Stage 5: Test generation**
+
+This is the most important stage.
+
+Generate multiple test categories:
+
+| Test type   | Example                                     |
+| ----------- | ------------------------------------------- |
+| Happy path  | Appointment successfully cancelled          |
+| Negative    | Unauthorized employee cannot cancel         |
+| Boundary    | Cancellation at policy cutoff               |
+| Duplicate   | Same request submitted twice                |
+| Concurrency | Two employees cancel simultaneously         |
+| Regression  | Existing appointment booking still works    |
+| Contract    | API response follows the existing schema    |
+| Security    | Cross-facility appointment access is denied |
+
+### **Stage 6: Reference implementation**
+
+The reference implementation should be a separate solution to the same task.
+
+It must:
+
+- Work with the original repository.
+- Follow its architectural conventions.
+- Use existing dependencies.
+- Pass all feature tests.
+- Pass existing regression tests.
+- Avoid unrelated modifications.
+
+### **Stage 7: Independent validation**
+
+This is where we establish evidence.
+
+**Four mandatory validation gates**
+
+1. **Baseline validation**
+
+   Restore the original commit and prove that existing tests pass before making any changes.
+2. **Reference solution validation**
+
+   Apply the reference patch and prove that the feature and regression suites pass.
+3. **Test sensitivity validation**
+
+   Run against the unmodified repository and deliberately mutated implementations. Missing behavior must be detected.
+4. **Environment reproducibility**
+
+   Build and run the task using the exact pinned Docker environment and Harbor runner.
+
+### **Stage 8: Harbor packaging**
+
+The current Harbor task format supports `task.toml`, `instruction.md`, an environment Dockerfile, verification scripts and an optional reference solution. It also supports multi-step task structures when needed.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub+1
+
+
+
+Our generated task should use this structure:
+
+```
+
+harbor-tasks/
+│
+├── appointment-cancellation/
+│   ├── task.toml
+│   ├── instruction.md
+│   │
+│   ├── environment/
+│   │   ├── Dockerfile
+│   │   ├── setup.sh
+│   │   └── requirements.lock
+│   │
+│   ├── tests/
+│   │   ├── test.sh
+│   │   ├── test_feature.py
+│   │   ├── test_edge_cases.py
+│   │   ├── test_security.py
+│   │   └── test_regression.py
+│   │
+│   └── solution/
+│       ├── solve.sh
+│       └── reference.patch
+│
+└── validation-evidence/
+    ├── baseline-results.json
+    ├── reference-results.json
+    ├── mutation-results.json
+    ├── regression-results.json
+    └── environment-results.json
+
+```
+
+The exact Harbor packaging should be checked against the installed Harbor CLI version. We should not invent extra mandatory fields or assume that Harbor itself consumes our additional evidence directory.
+
+## **9.3 The uniqueness of Forge: Repository-aware task difficulty**
+
+I propose a feature called **Task Difficulty Intelligence**.
+
+Forge should estimate the engineering complexity of each generated task.
+
+Possible dimensions:
+
+| Dimension                | What it measures                          |
+| ------------------------ | ----------------------------------------- |
+| Change scope             | Number of affected modules                |
+| Dependency complexity    | Number of dependent interfaces            |
+| Business logic           | Number of rules and conditions            |
+| Data complexity          | Migration and consistency requirements    |
+| Testing complexity       | Number of scenarios and regression risks  |
+| Security complexity      | Permission and authorization implications |
+| Architectural complexity | Changes across multiple layers            |
+
+We can use these dimensions to classify tasks as:
+
+- Easy: one isolated module.
+- Medium: multiple modules with limited dependencies.
+- Hard: cross-layer feature with business rules and regression risk.
+- Expert: complex workflow, concurrency, security and migration.
+
+These scores should be validated against actual developer and AI-agent performance, not treated as objective measures of difficulty.
+
+## **9.4 Benchmark AI coding agents**
+
+Forge should eventually compare multiple coding agents using the same Harbor task.
+
+For each attempt, capture:
+
+- Task success.
+- Feature test pass rate.
+- Regression pass rate.
+- Security test pass rate.
+- Execution duration.
+- Token/model usage where available.
+- Number of retries.
+- Unnecessary code changes.
+- Build failures.
+
+The result should be a reproducible benchmark report, not a subjective model ranking.
+
+# **10. Integration between HealthOps and Forge**
+
+This is the project-level integration that makes the submission distinctive.
+
+Forge should use actual changes requested for HealthOps as its task-generation source.
+
+For example:
+
+**Business requirement**
+
+"Add voice-based patient registration with duplicate detection and Kannada support."
+
+HealthOps
+
+**Feature development**
+
+Develop the functionality in the working application.
+
+Forge
+
+**Benchmark generation**
+
+Generate a task from the feature requirement and starting repository version.
+
+**Harbor evaluation**
+
+Give the task to different AI coding agents.
+
+**Independent verification**
+
+Verify that agents implement duplicate protection, authorization, language handling and regression-safe behavior.
+
+Final output
+
+HealthOps functionality + reusable AI coding benchmark + validation evidence.
+
+This gives us a growing benchmark dataset derived from a real operational application.
+
+The key is to preserve the original task baseline and reference implementation for every benchmark. A later repository change must not silently change an existing benchmark.
+
+# **11. Development backlog: 12-week implementation plan**
+
+For a team of 1–3 developers, I recommend three parallel responsibilities:
+
+- Developer 1: Backend, ADK agents and Google Cloud.
+- Developer 2: React PWA, voice interface and integration.
+- Developer 3 (if available): Forge, testing, database and evaluation.
+
+If only two people are available, Forge development can begin once the first HealthOps workflow is stable.
+
+## **11.1 Prioritized epics**
+
+**Epic 1 — Foundation**
+
+P0 · Critical
+
+- Initialize monorepository.
+- Configure Python and React projects.
+- Configure PostgreSQL.
+- Implement facility and staff models.
+- Implement authentication and RBAC.
+- Create synthetic healthcare data.
+- Configure local development environment.
+
+Acceptance: Application starts locally, authenticated users can access facility-scoped data, and baseline tests pass.
+
+**Epic 2 — Voice Intelligence**
+
+P0 · Critical
+
+- Integrate Gemini Live API.
+- Implement bidirectional audio streaming.
+- Implement interruption handling.
+- Implement session resumption where appropriate.
+- Support Hindi and Hinglish.
+- Test Kannada and English.
+- Implement spoken read-back.
+- Capture latency metrics.
+
+Acceptance: User can speak, interrupt, correct and receive a spoken response without losing workflow state.
+
+**Epic 3 — Agent Orchestration**
+
+P0 · Critical
+
+- Implement ADK orchestrator.
+- Implement Patient Context Agent.
+- Implement Workflow Agent.
+- Implement Policy Agent.
+- Implement Transaction Agent.
+- Implement Verification Agent.
+- Define common agent contracts.
+- Implement workflow state machine.
+- Add agent execution tracing.
+
+Acceptance: A single request can be delegated across multiple agents with structured outputs and traceable decisions.
+
+**Epic 4 — Healthcare Workflows**
+
+P0 · Critical
+
+- Patient registration.
+- Duplicate patient detection.
+- Appointment request.
+- Doctor availability checking.
+- Clinician-authorized lab orders.
+- Sample collection tasks.
+- Sample status updates.
+- Pharmacy inventory receipt.
+- Approval workflow.
+
+Acceptance: At least one complete operational workflow executes successfully against persistent backend records.
+
+**Epic 5 — Trust and Safety**
+
+P0 · Critical
+
+- Implement user confirmation.
+- Implement idempotency.
+- Implement authorization at service level.
+- Implement approval expiry.
+- Implement audit events.
+- Implement transaction verification.
+- Implement correction and reversal.
+- Implement error recovery.
+
+Acceptance: Duplicate requests do not duplicate writes; unauthorized actions are rejected; incomplete transactions are never reported as completed.
+
+**Epic 6 — VaaniGrid Forge**
+
+P1 · High
+
+- Repository analyzer.
+- Dependency analyzer.
+- Requirement generator.
+- Task instruction generator.
+- Test generator.
+- Reference implementation pipeline.
+- Harbor packaging.
+- Baseline and regression validation.
+- Mutation testing.
+- Validation evidence report.
+
+Acceptance: Forge generates at least three reproducible Harbor tasks from the actual HealthOps repository.
+
+**Epic 7 — Analytics and Deployment**
+
+P1 · High
+
+- Agent monitoring dashboard.
+- Workflow timeline.
+- Human approval dashboard.
+- Latency monitoring.
+- Cost tracking.
+- Cloud Run deployment.
+- Cloud SQL deployment.
+- CI/CD using Cloud Build.
+- Security review.
+
+Acceptance: A deployed prototype can demonstrate the complete workflow and its performance evidence.
+
+## **11.2 Sprint breakdown**
+
+| Sprint   | Duration    | Main deliverable                         |
+| -------- | ----------- | ---------------------------------------- |
+| Sprint 1 | Weeks 1–2   | Backend foundation and patient master    |
+| Sprint 2 | Weeks 3–4   | Gemini Live and voice interface          |
+| Sprint 3 | Weeks 5–6   | Multi-agent workflow                     |
+| Sprint 4 | Weeks 7–8   | Approvals, transactions and verification |
+| Sprint 5 | Weeks 9–10  | Forge and Harbor generation              |
+| Sprint 6 | Weeks 11–12 | Evaluation, deployment and final demo    |
+
+# **12. Testing and validation strategy**
+
+Given that we are building a healthcare application, testing must go beyond checking whether an API returns HTTP 200.
+
+I would implement six test layers.
+
+| Layer       | Important validation                                   |
+| ----------- | ------------------------------------------------------ |
+| Unit        | Business rules, identity matching, quantity validation |
+| Integration | PostgreSQL, FHIR and Cloud Run API interactions        |
+| Contract    | Agent inputs, outputs and tool schemas                 |
+| Voice       | Language, interruption, clarification and noise        |
+| Security    | RBAC, tenant isolation, consent and PHI exposure       |
+| End-to-end  | Complete patient registration and lab workflow         |
+
+## **12.1 Critical scenarios to test**
+
+| Scenario                                   | Expected result                      |
+| ------------------------------------------ | ------------------------------------ |
+| New patient                                | Registration proposal created        |
+| Existing patient                           | Duplicate registration prevented     |
+| Two patients with same name                | Clarification required               |
+| Unclear date or time                       | Ask the employee                     |
+| Kannada instruction                        | Correct intent and entity resolution |
+| Employee interrupts                        | Pending proposal corrected           |
+| Unauthorized employee                      | Write rejected                       |
+| Lab request without required authorization | No lab order committed               |
+| Duplicate API request                      | One transaction only                 |
+| Manager rejects approval                   | Workflow remains unexecuted          |
+| Backend fails after confirmation           | Recovery without duplicate write     |
+| Audit record missing                       | Workflow not marked verified         |
+
+### **Voice evaluation dataset**
+
+We should create a synthetic test corpus with:
+
+- Hindi instructions.
+- Hinglish instructions.
+- Kannada instructions.
+- English instructions.
+- Code-switched sentences.
+- Regional product and medicine names.
+- Similar-sounding patient names.
+- Background noise.
+- Corrections and interruptions.
+- Incomplete instructions.
+
+Use synthetic identities and synthetic clinical scenarios. Never use real patient records to train or test the initial prototype.
+
+## **12.2 Proposed MVP performance targets**
+
+These are engineering targets to validate, not claims of achieved performance.
+
+| Metric                             | Initial target                     |
+| ---------------------------------- | ---------------------------------- |
+| Voice first-response latency       | P95 under 1.5 seconds              |
+| Backend validation latency         | P95 under 1 second                 |
+| Duplicate write prevention         | 100% in tested duplicate scenarios |
+| Unauthorized write prevention      | 100% in tested scenarios           |
+| Feature test pass rate             | 100% for reference solution        |
+| Regression test pass rate          | 100% for reference solution        |
+| Supported language workflows       | 4                                  |
+| Harbor tasks generated             | At least 3                         |
+| Harbor reference solutions passing | 100%                               |
+| Critical workflow audit coverage   | 100%                               |
+
+For voice latency, we should measure first audible response separately from full transaction completion. A manager approval could legitimately take minutes.
+
+# **13. What the final submission should contain**
+
+I would prepare the following deliverables.
+
+## **VaaniGrid submission package**
+
+**1. Functional HealthOps application**
+
+- React PWA.
+- Gemini Live interaction.
+- Six-agent architecture.
+- Healthcare operations workflow.
+- Approval and exception handling.
+
+**2. Google Cloud deployment**
+
+- Cloud Run services.
+- Cloud SQL.
+- FHIR integration.
+- Monitoring and audit logs.
+
+**3. VaaniGrid Forge**
+
+- Repository-aware task generator.
+- Three or more Harbor task packages.
+- Reference implementations.
+- Automated feature and regression tests.
+
+**4. Evaluation evidence**
+
+- Voice language evaluation.
+- Latency measurements.
+- Agent execution traces.
+- Transaction verification.
+- Harbor task validation.
+- Coding agent comparison.
+
+**5. Demonstration and documentation**
+
+- Five-minute live demonstration.
+- Architecture diagrams.
+- Business impact calculation.
+- Deployment instructions.
+- Known limitations and future roadmap.
+
+# **14. Key architectural decisions we should preserve**
+
+Before we start implementation, these are my final recommendations:
+
+| Decision            | Recommendation                                                          |
+| ------------------- | ----------------------------------------------------------------------- |
+| Architecture        | Modular monolith initially                                              |
+| Agent count         | Six logical agents                                                      |
+| Backend             | Python + FastAPI                                                        |
+| Agent orchestration | Google ADK                                                              |
+| Voice               | Gemini Live API                                                         |
+| Database            | Cloud SQL PostgreSQL                                                    |
+| Healthcare standard | FHIR R4                                                                 |
+| Frontend            | React + TypeScript PWA                                                  |
+| Messaging           | Pub/Sub                                                                 |
+| Hosting             | Cloud Run                                                               |
+| Forge               | Independent module in same repository                                   |
+| Benchmark           | Harbor                                                                  |
+| Initial deployment  | Synthetic data only                                                     |
+| Initial workflow    | Patient registration + appointment + authorized lab sample coordination |
+
+One improvement I would make to the earlier proposal: do not store complete audio conversations or patient details in Firestore simply for convenience. Keep the minimum necessary conversation state, apply explicit retention policies, and avoid persistent audio storage unless there is a documented requirement and appropriate consent.
+
+# **15. What we need before writing code**
+
+There is one major dependency we have not yet resolved: the supplied working software repository.
+
+The task-generation requirement explicitly requires tasks to start from a known working repository version. We cannot produce a valid final Forge implementation until we know its actual framework, dependencies, test commands and starting Git commit.
+
+I suggest we begin with a repository assessment, then create the technical foundation.
+
+## **Project kickoff**
+
+**1. Do we already have a working repository?**
+
+Yes, repository provided by the challenge
+
+Yes, I have an existing application
+
+No, we need to build the repository from scratch
+
+**2. How can we access the code?**
+
+GitHub repository URL
+
+ZIP file upload
+
+I will share files later
+
+**3. What should we implement first?**
+
+HealthOps foundation and first voice workflow
+
+Forge and Harbor task-generation framework
+
+Both in parallel, with shared contracts
+
+**4. Any additional constraints?**
+
+Start implementation planning&#x20;
+
+**My recommendation:** Start with HealthOps foundation and the first end-to-end patient registration workflow, but establish Forge's repository manifest, baseline tests and Harbor task template from day one. That ensures we don't finish the application and then discover that the benchmark-generation requirement has to be redesigned.
+
+The real differentiator should be this: **VaaniGrid doesn't just understand healthcare conversations; it safely completes operational workflows, proves what happened, and provides a reusable way to evaluate AI systems that build and improve it.**

@@ -1,0 +1,6 @@
+{
+  "name": "VaaniGrid HealthOps & Forge",
+  "description": "Multilingual voice-first agentic healthcare operations platform powered by Gemini, integrated with VaaniGrid Forge for repository-aware Harbor task generation and benchmarking.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

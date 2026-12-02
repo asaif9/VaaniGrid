@@ -1,0 +1,76 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:00.977
+Hey there!
+
+00:00:00.977 --> 00:00:03.008
+Welcome to VaaniGrid VoiceOps.
+
+00:00:03.008 --> 00:00:15.195
+Imagine a busy Monday morning at Namma Diagnostics and Clinic in Bengaluru—patients lining up, phones ringing, and staff switching effortlessly between English, Hindi, and Kannada.
+
+00:00:15.195 --> 00:00:28.330
+VaaniGrid lets your entire clinic team run day-to-day operations naturally by voice, with offline-first reliability, Google Firestore cloud sync, and clinical safety built right into every step.
+
+00:00:29.079 --> 00:00:31.360
+Let's watch a real front-desk moment.
+
+00:00:31.360 --> 00:00:42.026
+Receptionist Meena speaks naturally in Hinglish—asking to register a new patient, Asha Kulkarni, book a morning appointment, and prepare a CBC lab request all in one breath.
+
+00:00:42.026 --> 00:00:45.541
+Notice VaaniGrid never writes to medical records blindly.
+
+00:00:45.541 --> 00:00:54.049
+It builds a clear, structured task contract, shows every extracted field for verification, and holds the lab test for a doctor's sign-off.
+
+00:00:54.813 --> 00:00:57.913
+In a noisy clinic, names get misheard all the time.
+
+00:00:57.913 --> 00:01:09.949
+When Meena asks to book for Rahul Sharma, VaaniGrid immediately catches two matching patients and pauses for clarification—keeping clinic-scoped session memory so she can simply say, the second one.
+
+00:01:09.949 --> 00:01:18.703
+Even better, if someone claims a doctor verbally approved a lab order, VaaniGrid politely blocks it and enforces formal clinician authorization.
+
+00:01:19.453 --> 00:01:22.729
+Next up is the Identity and Document Agent.
+
+00:01:22.729 --> 00:01:28.901
+Staff can capture with a camera or upload Aadhaar, ABHA, PAN, or insurance cards.
+
+00:01:28.901 --> 00:01:46.273
+Before processing anything, VaaniGrid records explicit patient consent, masks sensitive ID numbers, checks for blur, glare, or tampering, and validates signed QR codes—never inventing missing fields or inferring medical history.
+
+00:01:47.023 --> 00:01:56.728
+Every verified patient flows straight into Patients and Schedule, complete with sub-second phonetic search so spelling differences never slow reception down.
+
+00:01:56.728 --> 00:02:06.743
+Opening a patient's Canonical Identity Hub gives staff a unified view of verified documents, appointments, and one-click pinning straight back into Live VoiceOps.
+
+00:02:07.493 --> 00:02:17.836
+Over in Lab and Samples, technicians track every specimen barcode from queued and collected through processing to result-ready—with live turnaround SLA monitoring.
+
+00:02:17.836 --> 00:02:28.243
+Right beside it, pharmacy and inventory teams record stock receipts and deductions into an immutable ledger, with automatic approval gates on sensitive adjustments.
+
+00:02:28.993 --> 00:02:31.843
+Remember those clinician-gated lab orders?
+
+00:02:31.843 --> 00:02:44.872
+Here in Approvals and FHIR, Doctor Karthik reviews the pending CBC and fasting blood sugar request and signs off with a single click—idempotently committing a standardized FHIR ServiceRequest.
+
+00:02:44.872 --> 00:02:54.643
+Under the hood, nine FHIR R4 adapters, an immutable audit log, and outbox reconciliation keep every clinic record interoperable and audit-ready.
+
+00:02:55.393 --> 00:02:58.524
+Finally, let's look at governance and clinic scale.
+
+00:02:58.524 --> 00:03:08.347
+In Agent Health and Evals, you can run all twenty-two release-blocking safety evaluations live—testing tenant isolation, tamper checks, and clinical boundaries.
+
+00:03:08.347 --> 00:03:22.468
+And in Clinic Config and Economics, administrators customize clinic languages and hours, model monthly unit economics in real time, and let every staff member toggle instantly between Spatial Glass and WCAG AAA High Contrast mode.
+
+00:03:22.468 --> 00:03:25.783
+Thanks for walking through VaaniGrid VoiceOps with me!

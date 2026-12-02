@@ -1,0 +1,517 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Hardened Global Primitives (Phase 3)
+    // ------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'asaif9@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidFacilityId(fid) {
+      return fid is string && fid in ['fac-blr-02', 'fac-dhm-01'];
+    }
+
+    function isValidLanguage(lang) {
+      return lang is string && lang in ['hinglish', 'hindi', 'kannada', 'english'];
+    }
+
+    function isValidRole(role) {
+      return role is string && role in [
+        'RECEPTIONIST',
+        'NURSE',
+        'DOCTOR',
+        'LAB_TECHNICIAN',
+        'PHARMACIST',
+        'INVENTORY_MANAGER',
+        'HOSPITAL_ADMIN'
+      ];
+    }
+
+    function userProfileExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // ------------------------------------------------------------------
+    // Validation Blueprints (Pillar 2: Anti-Update-Gap)
+    // Synchronized verbatim with firebase-blueprint.json constraints
+    // ------------------------------------------------------------------
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'preferredFacilityId',
+          'preferredStaffRole',
+          'preferredLanguage',
+          'inputMode',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'photoURL',
+          'preferredFacilityId',
+          'preferredStaffRole',
+          'preferredLanguage',
+          'inputMode',
+          'preferredTheme',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 100
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 512))
+        && isValidFacilityId(data.preferredFacilityId)
+        && isValidRole(data.preferredStaffRole)
+        && isValidLanguage(data.preferredLanguage)
+        && data.inputMode is string
+        && data.inputMode in ['CONTINUOUS', 'PUSH_TO_TALK', 'MANUAL']
+        && (!('preferredTheme' in data) || (data.preferredTheme is string && data.preferredTheme in ['clinic-clinical', 'high-contrast']))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateAccount(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'emailVerified', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'emailVerified', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && data.emailVerified is bool
+        && data.emailVerified == true
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVoiceDraft(data, userId, draftId) {
+      return data.keys().hasAll([
+          'draftId',
+          'ownerId',
+          'facilityId',
+          'staffId',
+          'staffName',
+          'language',
+          'utterance',
+          'labTests',
+          'syncStatus',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'draftId',
+          'ownerId',
+          'facilityId',
+          'staffId',
+          'staffName',
+          'language',
+          'utterance',
+          'patientName',
+          'appointmentTime',
+          'labTests',
+          'syncStatus',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.draftId)
+        && data.draftId == draftId
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && isValidFacilityId(data.facilityId)
+        && data.staffId is string
+        && data.staffId.size() >= 1
+        && data.staffId.size() <= 64
+        && data.staffId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.staffName is string
+        && data.staffName.size() >= 1
+        && data.staffName.size() <= 100
+        && isValidLanguage(data.language)
+        && data.utterance is string
+        && data.utterance.size() >= 1
+        && data.utterance.size() <= 1000
+        && (!('patientName' in data) || (data.patientName is string && data.patientName.size() <= 120))
+        && (!('appointmentTime' in data) || (data.appointmentTime is string && data.appointmentTime.size() <= 40))
+        && data.labTests is list
+        && data.labTests.size() <= 10
+        && (data.labTests.size() == 0 || (data.labTests[0] is string && data.labTests[0].size() >= 1 && data.labTests[0].size() <= 120))
+        && data.syncStatus is string
+        && data.syncStatus in ['PENDING_SYNC', 'SYNCED', 'ARCHIVED']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidClinicConfigRecord(data, userId, facilityId) {
+      return data.keys().hasAll([
+          'facilityId',
+          'ownerId',
+          'clinicName',
+          'workingHoursStart',
+          'workingHoursEnd',
+          'appointmentDurationMinutes',
+          'languages',
+          'clinicianApprovalRequiredForLabs',
+          'cancellationCutoffHours',
+          'escalationContact',
+          'deploymentPreference',
+          'voiceVerificationStrategy',
+          'pilotTier',
+          'activeStaffCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'facilityId',
+          'ownerId',
+          'clinicName',
+          'workingHoursStart',
+          'workingHoursEnd',
+          'appointmentDurationMinutes',
+          'languages',
+          'clinicianApprovalRequiredForLabs',
+          'cancellationCutoffHours',
+          'escalationContact',
+          'deploymentPreference',
+          'voiceVerificationStrategy',
+          'pilotTier',
+          'activeStaffCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidFacilityId(data.facilityId)
+        && data.facilityId == facilityId
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.clinicName is string
+        && data.clinicName.size() >= 2
+        && data.clinicName.size() <= 120
+        && data.workingHoursStart is string
+        && data.workingHoursStart.size() == 5
+        && data.workingHoursStart.matches('^[0-2][0-9]:[0-5][0-9]$')
+        && data.workingHoursEnd is string
+        && data.workingHoursEnd.size() == 5
+        && data.workingHoursEnd.matches('^[0-2][0-9]:[0-5][0-9]$')
+        && data.appointmentDurationMinutes is number
+        && data.appointmentDurationMinutes in [15, 30]
+        && data.languages is list
+        && data.languages.size() >= 1
+        && data.languages.size() <= 4
+        && data.languages.hasOnly(['hinglish', 'hindi', 'kannada', 'english'])
+        && data.languages[0] is string
+        && data.clinicianApprovalRequiredForLabs is bool
+        && data.cancellationCutoffHours is number
+        && data.cancellationCutoffHours >= 0
+        && data.cancellationCutoffHours <= 48
+        && data.escalationContact is string
+        && data.escalationContact.size() >= 2
+        && data.escalationContact.size() <= 120
+        && data.deploymentPreference is string
+        && data.deploymentPreference in ['GCP_NATIVE', 'HYBRID']
+        && data.voiceVerificationStrategy is string
+        && data.voiceVerificationStrategy in ['GEMINI_LIVE_SELECTIVE', 'GEMINI_LIVE_PARALLEL_STT']
+        && data.pilotTier is string
+        && data.pilotTier in ['SMALL', 'MEDIUM', 'BUSY']
+        && data.activeStaffCount is number
+        && data.activeStaffCount >= 1
+        && data.activeStaffCount <= 250
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWorkflowHistoryEntry(data, userId, workflowId) {
+      return data.keys().hasAll([
+          'workflowId',
+          'ownerId',
+          'facilityId',
+          'language',
+          'utteranceRedacted',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'workflowId',
+          'ownerId',
+          'facilityId',
+          'language',
+          'utteranceRedacted',
+          'status',
+          'idempotencyKey',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.workflowId)
+        && data.workflowId == workflowId
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && isValidFacilityId(data.facilityId)
+        && isValidLanguage(data.language)
+        && data.utteranceRedacted is string
+        && data.utteranceRedacted.size() >= 1
+        && data.utteranceRedacted.size() <= 600
+        && data.status is string
+        && data.status in ['PROPOSED', 'CLARIFICATION', 'AWAITING_APPROVAL', 'COMPLETED', 'CANCELLED', 'DENIED']
+        && (!('idempotencyKey' in data) || (data.idempotencyKey is string && data.idempotencyKey.size() <= 160))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ------------------------------------------------------------------
+    // Admin Registry (Strictly Server-Managed, No Client Privilege Escalation)
+    // ------------------------------------------------------------------
+    match /admins/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // User Workspace Profile & Owned Subcollections
+    // Evaluation Order: (1) Auth -> (2) Static Validation -> (3) DB Reads
+    // ------------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isOwner(userId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName',
+              'photoURL',
+              'preferredFacilityId',
+              'preferredStaffRole',
+              'preferredLanguage',
+              'inputMode',
+              'preferredTheme',
+              'updatedAt'
+            ])
+          ) ||
+          isAdmin()
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(userId) && (isOwner(userId) || isAdmin());
+
+      // Pillar 6: Split-Collection Isolated PII (Email)
+      match /private/{docId} {
+        allow get: if isVerifiedUser() && isValidId(userId) && docId == 'account' && (isOwner(userId) || isAdmin());
+        allow list: if false;
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && docId == 'account'
+          && isValidPrivateAccount(incoming(), userId)
+          && incoming().uid == request.auth.uid
+          && incoming().email == request.auth.token.email
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userProfileExists(userId);
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && docId == 'account'
+          && isValidPrivateAccount(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && userProfileExists(userId)
+          && (
+            (
+              isOwner(userId) &&
+              incoming().email == request.auth.token.email &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['email', 'emailVerified', 'updatedAt'])
+            ) ||
+            isAdmin()
+          );
+
+        allow delete: if isVerifiedUser() && isValidId(userId) && docId == 'account' && (isOwner(userId) || isAdmin());
+      }
+
+      // Cloud-Synced Voice Workflow Drafts
+      match /voiceDrafts/{draftId} {
+        allow get: if isVerifiedUser() && isValidId(userId) && isValidId(draftId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(draftId)
+          && isValidVoiceDraft(incoming(), userId, draftId)
+          && incoming().ownerId == request.auth.uid
+          && incoming().syncStatus in ['PENDING_SYNC', 'SYNCED']
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userProfileExists(userId);
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(draftId)
+          && isValidVoiceDraft(incoming(), userId, draftId)
+          && incoming().draftId == existing().draftId
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && userProfileExists(userId)
+          && (
+            (
+              isOwner(userId) &&
+              existing().syncStatus != 'ARCHIVED' &&
+              (
+                // Action: Edit draft content
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'language',
+                  'utterance',
+                  'patientName',
+                  'appointmentTime',
+                  'labTests',
+                  'syncStatus',
+                  'updatedAt'
+                ]) ||
+                // Action: Archive draft (terminal)
+                (
+                  incoming().syncStatus == 'ARCHIVED' &&
+                  incoming().diff(existing()).affectedKeys().hasOnly(['syncStatus', 'updatedAt'])
+                )
+              )
+            ) ||
+            isAdmin()
+          );
+
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(draftId) && (isOwner(userId) || isAdmin());
+      }
+
+      // Persisted Clinic Configuration Engine Profiles
+      match /clinicConfigs/{facilityId} {
+        allow get: if isVerifiedUser() && isValidId(userId) && isValidFacilityId(facilityId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidFacilityId(facilityId)
+          && isValidClinicConfigRecord(incoming(), userId, facilityId)
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userProfileExists(userId);
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidFacilityId(facilityId)
+          && isValidClinicConfigRecord(incoming(), userId, facilityId)
+          && incoming().facilityId == existing().facilityId
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && userProfileExists(userId)
+          && (
+            (
+              isOwner(userId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'clinicName',
+                'workingHoursStart',
+                'workingHoursEnd',
+                'appointmentDurationMinutes',
+                'languages',
+                'clinicianApprovalRequiredForLabs',
+                'cancellationCutoffHours',
+                'escalationContact',
+                'deploymentPreference',
+                'voiceVerificationStrategy',
+                'pilotTier',
+                'activeStaffCount',
+                'updatedAt'
+              ])
+            ) ||
+            isAdmin()
+          );
+
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidFacilityId(facilityId) && (isOwner(userId) || isAdmin());
+      }
+
+      // PHI-Redacted Workflow History Entries
+      match /workflowHistory/{workflowId} {
+        allow get: if isVerifiedUser() && isValidId(userId) && isValidId(workflowId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(workflowId)
+          && isValidWorkflowHistoryEntry(incoming(), userId, workflowId)
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userProfileExists(userId);
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(workflowId)
+          && isValidWorkflowHistoryEntry(incoming(), userId, workflowId)
+          && incoming().workflowId == existing().workflowId
+          && incoming().ownerId == existing().ownerId
+          && incoming().facilityId == existing().facilityId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && userProfileExists(userId)
+          && (
+            (
+              isOwner(userId) &&
+              !(existing().status in ['COMPLETED', 'CANCELLED']) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'idempotencyKey', 'updatedAt'])
+            ) ||
+            isAdmin()
+          );
+
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(workflowId) && (isOwner(userId) || isAdmin());
+      }
+    }
+  }
+}

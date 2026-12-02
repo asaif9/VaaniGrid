@@ -1,0 +1,256 @@
+@import "tailwindcss";
+@custom-variant hc (&:where([data-theme="high-contrast"], [data-theme="high-contrast"] *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Public Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* ============================================================================
+   VaaniGrid Dual-Theme Token System
+   1. Clinic Clinical (default): Cool-toned Spatial Glassmorphism ("Liquid Glass")
+   2. High Contrast: WCAG AAA Accessibility Focus (solid opaque, 2px borders)
+   ============================================================================ */
+:root,
+[data-theme="clinic-clinical"] {
+  color-scheme: light;
+  --vg-canvas-color: #ecf4f9;
+  --vg-canvas-bg:
+    radial-gradient(960px circle at 8% -4%, rgba(165, 224, 250, 0.62), transparent 56%),
+    radial-gradient(820px circle at 92% 2%, rgba(153, 246, 228, 0.46), transparent 54%),
+    radial-gradient(860px circle at 52% 104%, rgba(186, 214, 236, 0.42), transparent 62%),
+    linear-gradient(180deg, #edf6fb 0%, #e6f0f7 100%);
+  --vg-surface: rgba(255, 255, 255, 0.72);
+  --vg-surface-strong: rgba(255, 255, 255, 0.88);
+  --vg-surface-chrome: rgba(246, 251, 255, 0.76);
+  --vg-surface-subtle: rgba(235, 244, 250, 0.68);
+  --vg-border-width: 1px;
+  --vg-border: rgba(15, 76, 92, 0.13);
+  --vg-border-strong: rgba(15, 76, 92, 0.24);
+  --vg-specular: inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  --vg-shadow:
+    0 14px 34px -18px rgba(11, 38, 60, 0.19),
+    0 2px 6px -2px rgba(11, 38, 60, 0.06);
+  --vg-shadow-modal:
+    0 24px 60px -20px rgba(11, 31, 46, 0.28),
+    0 2px 8px rgba(11, 31, 46, 0.08);
+  --vg-blur: blur(18px) saturate(145%);
+  --vg-chrome-blur: blur(22px) saturate(155%);
+  --vg-text: #0b1f2e;
+  --vg-text-secondary: #334e63;
+  --vg-text-muted: #526d82;
+  --vg-accent: #0f766e;
+  --vg-accent-hover: #0d5e58;
+  --vg-accent-soft: rgba(15, 118, 110, 0.11);
+  --vg-accent-border: rgba(15, 118, 110, 0.35);
+  --vg-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #0f766e;
+  --vg-panel-radius: 1rem;
+}
+
+[data-theme="high-contrast"] {
+  color-scheme: light;
+  /* Native Tailwind v4 semantic palette tokens elevated to WCAG AAA (7:1+)
+     Light scale (50–300) stays pale so bg-*-100/200/300 & hover backgrounds keep 12:1+ contrast with black ink;
+     border colors are sharpened separately in @layer utilities below. */
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #334155;
+  --color-slate-500: #0f172a;
+  --color-slate-600: #0f172a;
+  --color-slate-700: #000000;
+  --color-slate-800: #000000;
+  --color-slate-900: #000000;
+  --color-teal-50: #e6f4f1;
+  --color-teal-100: #ccebe4;
+  --color-teal-200: #99d6c9;
+  --color-teal-600: #064e3b;
+  --color-teal-700: #064e3b;
+  --color-teal-800: #022c22;
+  --color-teal-900: #022c22;
+  --color-emerald-50: #ecfdf5;
+  --color-emerald-200: #a7f3d0;
+  --color-emerald-700: #064e3b;
+  --color-emerald-800: #022c22;
+  --color-emerald-900: #022c22;
+  --color-amber-50: #fffbeb;
+  --color-amber-200: #fde68a;
+  --color-amber-300: #fcd34d;
+  --color-amber-700: #78350f;
+  --color-amber-800: #451a03;
+  --color-amber-900: #451a03;
+  --color-amber-950: #000000;
+  --color-red-50: #fef2f2;
+  --color-red-200: #fecaca;
+  --color-red-600: #991b1b;
+  --color-red-700: #7f1d1d;
+  --color-red-800: #7f1d1d;
+
+  --vg-canvas-color: #ffffff;
+  --vg-canvas-bg: #ffffff;
+  --vg-surface: #ffffff;
+  --vg-surface-strong: #ffffff;
+  --vg-surface-chrome: #ffffff;
+  --vg-surface-subtle: #f1f5f9;
+  --vg-border-width: 2px;
+  --vg-border: #0f172a;
+  --vg-border-strong: #000000;
+  --vg-specular: none;
+  --vg-shadow: none;
+  --vg-shadow-modal: 0 0 0 2px #000000;
+  --vg-blur: none;
+  --vg-chrome-blur: none;
+  --vg-text: #000000;
+  --vg-text-secondary: #0f172a;
+  --vg-text-muted: #0f172a;
+  --vg-accent: #064e3b;
+  --vg-accent-hover: #022c22;
+  --vg-accent-soft: #e6f4f1;
+  --vg-accent-border: #064e3b;
+  --vg-focus-ring: 0 0 0 2px #ffffff, 0 0 0 5px #005fcc;
+  --vg-panel-radius: 0.75rem;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  [data-theme="clinic-clinical"] {
+    --vg-surface: rgba(255, 255, 255, 0.96);
+    --vg-surface-strong: rgba(255, 255, 255, 0.99);
+    --vg-surface-chrome: rgba(248, 252, 255, 0.97);
+    --vg-blur: none;
+    --vg-chrome-blur: none;
+  }
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--vg-text);
+    background-color: var(--vg-canvas-color);
+  }
+
+  body {
+    color: var(--vg-text);
+    background: var(--vg-canvas-bg);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: none;
+    box-shadow: var(--vg-focus-ring);
+  }
+
+  [data-theme="high-contrast"] :where(input, select, textarea) {
+    border-width: 2px;
+    border-color: #0f172a;
+    color: #000000;
+    background-color: #ffffff;
+  }
+
+  [data-theme="high-contrast"] :where(input, textarea)::placeholder {
+    color: #1e293b;
+    opacity: 1;
+  }
+}
+
+@layer components {
+  .vg-canvas {
+    background: var(--vg-canvas-bg);
+    color: var(--vg-text);
+  }
+
+  .vg-sidebar {
+    background-color: var(--vg-surface-chrome);
+    border-right: var(--vg-border-width) solid var(--vg-border);
+    backdrop-filter: var(--vg-chrome-blur);
+    -webkit-backdrop-filter: var(--vg-chrome-blur);
+    box-shadow: var(--vg-specular);
+  }
+
+  .vg-header {
+    background-color: var(--vg-surface-chrome);
+    border-bottom: var(--vg-border-width) solid var(--vg-border);
+    backdrop-filter: var(--vg-chrome-blur);
+    -webkit-backdrop-filter: var(--vg-chrome-blur);
+    box-shadow: var(--vg-specular);
+  }
+
+  .vg-panel {
+    background-color: var(--vg-surface);
+    border: var(--vg-border-width) solid var(--vg-border);
+    border-radius: var(--vg-panel-radius);
+    backdrop-filter: var(--vg-blur);
+    -webkit-backdrop-filter: var(--vg-blur);
+    box-shadow: var(--vg-specular), var(--vg-shadow);
+    transition:
+      background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .vg-subpanel {
+    background-color: var(--vg-surface-subtle);
+    border: var(--vg-border-width) solid var(--vg-border);
+    border-radius: 0.75rem;
+  }
+
+  .vg-modal {
+    background-color: var(--vg-surface-strong);
+    border: var(--vg-border-width) solid var(--vg-border-strong);
+    backdrop-filter: var(--vg-chrome-blur);
+    -webkit-backdrop-filter: var(--vg-chrome-blur);
+    box-shadow: var(--vg-specular), var(--vg-shadow-modal);
+  }
+}
+
+@layer utilities {
+  [data-theme="high-contrast"] [class*="border-slate-"]:not([class*="hc:border-"]) {
+    border-color: #0f172a;
+  }
+
+  [data-theme="high-contrast"] [class*="divide-slate-"] > :not(:last-child) {
+    border-color: #0f172a;
+  }
+
+  [data-theme="high-contrast"] [class*="border-teal-"]:not([class*="hc:border-"]) {
+    border-color: #064e3b;
+  }
+
+  [data-theme="high-contrast"] [class*="border-emerald-"]:not([class*="hc:border-"]) {
+    border-color: #064e3b;
+  }
+
+  [data-theme="high-contrast"] [class*="border-amber-"]:not([class*="hc:border-"]) {
+    border-color: #78350f;
+  }
+
+  [data-theme="high-contrast"] [class*="border-red-"]:not([class*="hc:border-"]) {
+    border-color: #991b1b;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
